@@ -36,6 +36,18 @@ reference:
     contents:
       - opas_get_data
       
+  - title: "High-level data retrieval"
+    desc: "Convenience functions for retrieving complete annual datasets."
+    contents:
+      - opas_get_year
+      - opas_annual_stats
+
+  - title: "Unit conversion"
+    desc: "Conversion of measurements using current or historical factors."
+    contents:
+      - opas_convert
+      - opas_convert_historical
+      
   - title: "Station logs"
     desc: "Station log events over date-time ranges."
     contents:
