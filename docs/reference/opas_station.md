@@ -36,7 +36,8 @@ A named list with two elements:
     A `tibble` with one row per parameter measured at the station. When
     present, fields are renamed consistently to `parameter_name`,
     `parameter_unit`, `parameter_conv_curr`, and `parameter_conv_unit`.
-    The `conversion_history` column is preserved as a list-column.
+    `conversion_history` is preserved as a list-column where each
+    element is a tibble of all conversion intervals for that parameter.
 
 ## Examples
 
@@ -45,5 +46,6 @@ if (FALSE) { # \dontrun{
 det <- opas_station(1167)
 det$station
 det$parameters
+det$parameters$conversion_history[[1]]
 } # }
 ```

@@ -38,7 +38,8 @@ A named list with two elements:
     A `tibble` with one row per matching parameter series. Key columns
     include `series_id`, `parameter_id`, `parameter_name`,
     `parameter_unit`, `parameter_conv_curr`, and `parameter_conv_unit`.
-    `conversion_history` is preserved as a list-column.
+    `conversion_history` is preserved as a list-column where each
+    element is a tibble of all conversion intervals for that series.
 
 ## Details
 

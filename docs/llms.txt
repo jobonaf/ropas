@@ -414,6 +414,26 @@ Hourly and daily measurement data.
 
   - `opas_get_data()` : Retrieve OPAS time series measurements
 
+## High-level data retrieval
+
+Convenience functions for retrieving complete annual datasets.
+
+<!-- end list -->
+
+  - `opas_get_year()` : Download a full year of OPAS measurements
+  - `opas_annual_stats()` : Retrieve geocoded annual statistics for a
+    region or station
+
+## Unit conversion
+
+Conversion of measurements using current or historical factors.
+
+<!-- end list -->
+
+  - `opas_convert()` : Convert raw OPAS measurements to reporting units
+  - `opas_convert_historical()` : Convert raw OPAS measurements using
+    historical conversion factors
+
 ## Station logs
 
 Station log events over date-time ranges.

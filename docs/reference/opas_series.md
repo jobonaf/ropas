@@ -58,6 +58,15 @@ A `tibble` with one row per series. Key columns include:
     
     Reporting unit after applying `parameter_conv_curr`, e.g. `"µg/m³"`.
 
+  - parameter\_conv\_history:
+    
+    Conversion factor history as a list-column. Each element is a
+    `tibble` with columns `index` (integer), `value` (numeric),
+    `date_from` (character, ISO 8601 or `"-infinity"`), `date_to`
+    (character, ISO 8601 or `"infinity"`). Use
+    `parameter_conv_history[[i]]` to access the full history for row
+    `i`. Required by `opas_convert_historical`.
+
   - region\_istat\_code, region\_name:
     
     Region identifiers.
@@ -81,6 +90,10 @@ opas_series(region = 6)
 
 # All series for a specific station
 opas_series(station = 1167)
+
+# Inspect conversion history for the first series
+s <- opas_series(region = "06")
+s$parameter_conv_history[[1]]
 
 # Stateless authentication object
 auth <- opas_auth("user@arpa.fvg.it", "my_password")

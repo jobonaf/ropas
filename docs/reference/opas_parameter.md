@@ -26,8 +26,9 @@ opas_parameter(parameter_id, auth = NULL)
 ## Value
 
 A one-row `tibble` with all parameter fields. `conversion_history` is
-preserved as a list-column; `date_from`/`date_to` entries of
-`"-infinity"` and `"infinity"` are left as character strings.
+preserved as a list-column where the single element is a tibble of all
+conversion intervals. `date_from`/`date_to` entries of `"-infinity"` and
+`"infinity"` are left as character strings.
 
 ## Examples
 
@@ -35,5 +36,9 @@ preserved as a list-column; `date_from`/`date_to` entries of
 if (FALSE) { # \dontrun{
 opas_parameter(7)   # Pressione
 opas_parameter(29)  # SO2
+
+# Inspect conversion history
+p <- opas_parameter(29)
+p$conversion_history[[1]]
 } # }
 ```

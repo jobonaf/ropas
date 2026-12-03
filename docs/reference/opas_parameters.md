@@ -45,8 +45,9 @@ A `tibble` with one row per parameter. Key columns:
 
   - conversion\_history:
     
-    List-column with historical conversion factors; relevant for long
-    time series spanning conversion changes.
+    List-column with historical conversion factors as a tibble of
+    intervals per parameter; relevant for long time series spanning
+    conversion changes.
 
 ## Examples
 
@@ -55,5 +56,8 @@ if (FALSE) { # \dontrun{
 params <- opas_parameters()
 params[, c("parameter_id", "parameter_name", "parameter_unit",
            "parameter_conv_curr", "parameter_conv_unit")]
+
+# Inspect conversion history for the first parameter
+params$conversion_history[[1]]
 } # }
 ```

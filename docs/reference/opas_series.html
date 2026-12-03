@@ -13,7 +13,7 @@ opas_get_data."><meta property="og:image" content="https://jobonaf.github.io/rop
 
     <a class="navbar-brand me-2" href="../index.html">ropas</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -23,7 +23,8 @@ opas_get_data."><meta property="og:image" content="https://jobonaf.github.io/rop
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
-      </ul><ul class="navbar-nav"></ul></div>
+      </ul><ul class="navbar-nav"><li class="nav-item"><a class="external-link nav-link" href="https://github.com/jobonaf/ropas/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+      </ul></div>
 
 
   </div>
@@ -31,7 +32,7 @@ opas_get_data."><meta property="og:image" content="https://jobonaf.github.io/rop
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>List available OPAS data series</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/jobonaf/ropas/blob/HEAD/R/series.R" class="external-link"><code>R/series.R</code></a></small>
       <div class="d-none name"><code>opas_series.Rd</code></div>
     </div>
 
@@ -92,6 +93,16 @@ transform raw measurements into the reporting unit.</p></dd>
 <dd><p>Reporting unit after applying
 <code>parameter_conv_curr</code>, e.g. <code>"µg/m³"</code>.</p></dd>
 
+<dt>parameter_conv_history</dt>
+<dd><p>Conversion factor history as a
+list-column. Each element is a <code><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></code> with
+columns <code>index</code> (integer), <code>value</code> (numeric),
+<code>date_from</code> (character, ISO 8601 or <code>"-infinity"</code>),
+<code>date_to</code> (character, ISO 8601 or <code>"infinity"</code>).
+Use <code>parameter_conv_history[[i]]</code> to access the full history
+for row <code>i</code>. Required by
+<code><a href="opas_convert_historical.html">opas_convert_historical</a></code>.</p></dd>
+
 <dt>region_istat_code, region_name</dt>
 <dd><p>Region identifiers.</p></dd>
 
@@ -116,6 +127,10 @@ in interactive sessions.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># All series for a specific station</span></span></span>
 <span class="r-in"><span><span class="fu">opas_series</span><span class="op">(</span>station <span class="op">=</span> <span class="fl">1167</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Inspect conversion history for the first series</span></span></span>
+<span class="r-in"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">opas_series</span><span class="op">(</span>region <span class="op">=</span> <span class="st">"06"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">s</span><span class="op">$</span><span class="va">parameter_conv_history</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Stateless authentication object</span></span></span>
 <span class="r-in"><span><span class="va">auth</span> <span class="op">&lt;-</span> <span class="fu"><a href="opas_auth.html">opas_auth</a></span><span class="op">(</span><span class="st">"user@arpa.fvg.it"</span>, <span class="st">"my_password"</span><span class="op">)</span></span></span>
