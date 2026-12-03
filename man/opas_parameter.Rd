@@ -16,7 +16,8 @@ state. Useful for process-based parallel workflows.}
 }
 \value{
 A one-row \code{\link[tibble]{tibble}} with all parameter fields.
-\code{conversion_history} is preserved as a list-column;
+\code{conversion_history} is preserved as a list-column where the
+single element is a tibble of all conversion intervals.
 \code{date_from}/\code{date_to} entries of \code{"-infinity"} and
 \code{"infinity"} are left as character strings.
 }
@@ -29,5 +30,9 @@ history.
 \dontrun{
 opas_parameter(7)   # Pressione
 opas_parameter(29)  # SO2
+
+# Inspect conversion history
+p <- opas_parameter(29)
+p$conversion_history[[1]]
 }
 }

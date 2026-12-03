@@ -26,7 +26,8 @@ metadata.}
 matching parameter series. Key columns include \code{series_id},
 \code{parameter_id}, \code{parameter_name}, \code{parameter_unit},
 \code{parameter_conv_curr}, and \code{parameter_conv_unit}.
-\code{conversion_history} is preserved as a list-column.}
+\code{conversion_history} is preserved as a list-column where each
+element is a tibble of all conversion intervals for that series.}
 }
 }
 \description{

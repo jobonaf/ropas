@@ -31,6 +31,14 @@ Key columns include:
 transform raw measurements into the reporting unit.}
 \item{parameter_conv_unit}{Reporting unit after applying
 \code{parameter_conv_curr}, e.g. \code{"µg/m³"}.}
+\item{parameter_conv_history}{Conversion factor history as a
+list-column. Each element is a \code{\link[tibble]{tibble}} with
+columns \code{index} (integer), \code{value} (numeric),
+\code{date_from} (character, ISO 8601 or \code{"-infinity"}),
+\code{date_to} (character, ISO 8601 or \code{"infinity"}).
+Use \code{parameter_conv_history[[i]]} to access the full history
+for row \code{i}. Required by
+\code{\link{opas_convert_historical}}.}
 \item{region_istat_code, region_name}{Region identifiers.}
 }
 }
@@ -56,6 +64,10 @@ opas_series(region = 6)
 
 # All series for a specific station
 opas_series(station = 1167)
+
+# Inspect conversion history for the first series
+s <- opas_series(region = "06")
+s$parameter_conv_history[[1]]
 
 # Stateless authentication object
 auth <- opas_auth("user@arpa.fvg.it", "my_password")

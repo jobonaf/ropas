@@ -23,7 +23,8 @@ metadata.}
 parameter measured at the station. When present, fields are renamed
 consistently to \code{parameter_name}, \code{parameter_unit},
 \code{parameter_conv_curr}, and \code{parameter_conv_unit}.
-The \code{conversion_history} column is preserved as a list-column.}
+\code{conversion_history} is preserved as a list-column where each
+element is a tibble of all conversion intervals for that parameter.}
 }
 }
 \description{
@@ -36,5 +37,6 @@ station.
 det <- opas_station(1167)
 det$station
 det$parameters
+det$parameters$conversion_history[[1]]
 }
 }

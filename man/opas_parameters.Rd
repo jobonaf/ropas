@@ -25,7 +25,8 @@ transform raw measurements into the reporting unit.}
 \item{parameter_conv_unit}{Reporting unit after applying
 \code{parameter_conv_curr}, e.g. \code{"µg/m³"}.}
 \item{conversion_history}{List-column with historical conversion
-factors; relevant for long time series spanning conversion changes.}
+factors as a tibble of intervals per parameter; relevant for long
+time series spanning conversion changes.}
 }
 }
 \description{
@@ -38,5 +39,8 @@ settings.
 params <- opas_parameters()
 params[, c("parameter_id", "parameter_name", "parameter_unit",
            "parameter_conv_curr", "parameter_conv_unit")]
+
+# Inspect conversion history for the first parameter
+params$conversion_history[[1]]
 }
 }
