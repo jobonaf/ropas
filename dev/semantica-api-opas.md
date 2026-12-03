@@ -64,7 +64,7 @@ Fonte: Decisione ropas
 
 ## Identificativi delle serie
 
-### Comportamento osservato
+### Comportamento osservato (storico)
 
 Negli endpoint `/series/{region}` e `/series/{station_id}` viene restituito un campo `series_id`, usato correttamente per interrogare endpoint come:
 
@@ -72,25 +72,23 @@ Negli endpoint `/series/{region}` e `/series/{station_id}` viene restituito un c
 /series-data/{series_id}/...
 ```
 
-Tuttavia, nelle risposte di `/series-data`, il campo `series_id` può assumere un valore diverso da quello usato nella chiamata.
+In precedenza, nelle risposte di `/series-data`, il campo `series_id` poteva assumere un valore diverso da quello usato nella chiamata.
 
-Esempio osservato:
+Esempio osservato prima della correzione:
 
-* `/series/{region}` restituisce una serie O3 con `series_id = 12375` per la stazione `1165`.
-* La chiamata `/series-data/12375/...` restituisce dati corretti per quella stazione e quel parametro.
-* Nella risposta dati, però, il campo `series_id` vale `7`.
+* `/series/{region}` restituiva una serie O3 con `series_id = 12375` per la stazione `1165`.
+* La chiamata `/series-data/12375/...` restituiva dati corretti per quella stazione e quel parametro.
+* Nella risposta dati, però, il campo `series_id` valeva `7`.
 
 ### Chiarimento sviluppatori
 
 Fonte: Chiarimento sviluppatori.
 
-Gli sviluppatori OPAS hanno confermato che, nello stato attuale, l’identificativo restituito da `/series/{region}` è quello da usare per interrogare endpoint come `/series-data/{id}/...`.
+Gli sviluppatori OPAS hanno confermato che l'identificativo restituito da `/series/{region}` è quello da usare per interrogare endpoint come `/series-data/{id}/...`.
 
-È stato inoltre chiarito che il `series_id` presente nella risposta dati può attualmente riferirsi a un identificativo interno collegato alla tabella delle misure. Il campo `measure_id` è presente nella tabella dei dati e può coincidere con tale identificativo interno.
+È stato inoltre chiarito che il `series_id` presente nella risposta dati si riferiva a un identificativo interno collegato alla tabella delle misure, coincidente con `measure_id`.
 
-Gli sviluppatori hanno indicato che sarebbe preferibile che `series_id` nella risposta dati puntasse allo stesso identificativo restituito da `/series/{region}`. Questa discrepanza potrebbe quindi essere corretta lato API in futuro.
-
-Esempio fornito dagli sviluppatori in una risposta dati:
+Esempio fornito dagli sviluppatori di risposta dati nel comportamento precedente:
 
 ```json
 {
@@ -106,17 +104,21 @@ Esempio fornito dagli sviluppatori in una risposta dati:
 }
 ```
 
+### Correzione lato API
+
+Fonte: Chiarimento sviluppatori.
+
+Gli sviluppatori OPAS hanno corretto il comportamento lato server: il campo `series_id` nelle risposte degli endpoint `/series-data/` ora corrisponde allo `stpr_id`, ovvero lo stesso identificativo restituito dal catalogo serie (`/series/{region}`, `/series/{station_id}`).
+
+La discrepanza non è quindi più presente negli endpoint aggiornati.
+
 ### Decisione `ropas`
 
-Le funzioni low-level preservano il `series_id` restituito dall’API senza modificarlo.
+Le funzioni low-level preservano il `series_id` restituito dall'API senza modificarlo.
 
-Le funzioni high-level che iterano su serie del catalogo dovrebbero conservare anche l’identificativo usato per la chiamata, ad esempio in una colonna separata:
+Il fallback difensivo `data_obj$series_id %||% series_id` in `opas_get_data()` rimane in place ma non è più necessario in pratica dopo la correzione server-side.
 
-```text
-catalogue_series_id
-```
-
-Questo evita join ambigui tra dati e catalogo serie, almeno finché la discrepanza non sarà eventualmente corretta lato API.
+Le funzioni high-level non necessitano di conservare un campo `catalogue_series_id` separato: dopo la correzione, `series_id` nei dati e nel catalogo coincidono.
 
 ## Unità di misura e fattori di conversione
 
@@ -166,7 +168,7 @@ Gli endpoint dati come `/series-data` restituiscono `measure_value`, esposto in 
 Osservazione importante:
 
 * `/series-data` non restituisce direttamente `conversion_factor_curr` o `conversion_unit`.
-* La conversione richiede quindi un join con il catalogo serie o parametri, oppure un fattore esplicito fornito dall’utente.
+* La conversione richiede quindi un join con il catalogo serie o parametri, oppure un fattore esplicito fornito dall'utente.
 
 ### Conversioni storiche
 
@@ -195,18 +197,17 @@ value_raw
 parameter_unit
 ```
 
-La conversione sarà gestita da funzioni high-level, preservando il valore raw per tracciabilità.
+La conversione è gestita dalle funzioni high-level `opas_convert()` e `opas_convert_historical()`, che preservano il valore raw per tracciabilità.
 
-Possibile output high-level:
+Output effettivo delle funzioni di conversione:
 
 ```text
-value_raw          # valore raw API
-parameter_unit     # unità raw
-parameter_conv_curr
-parameter_conv_unit
-value              # valore convertito
-unit               # unità del valore convertito
+value_raw             # valore raw API (rimosso se keep_raw = FALSE)
+value                 # valore convertito (value_raw * fattore)
+parameter_unit_conv   # unità dopo conversione (es. "µg/m³")
 ```
+
+`opas_convert()` usa il fattore corrente (`parameter_conv_curr`), recuperato automaticamente dal catalogo serie per stazione. `opas_convert_historical()` usa `conversion_history` per applicare il fattore corretto a ogni timestamp. Entrambe fanno una chiamata a `opas_series()` per stazione distinta presente nei dati.
 
 ## Codici di validità
 
@@ -367,9 +368,9 @@ Sono state confrontate due serie PM10:
   * `parameter_cadence_type_desc = "giornaliera"`;
   * `parameter_cadence_type_min = 1440`.
 
-Per la serie PM10 a cadenza giornaliera, interrogando l’endpoint orario `/series-data`, sono stati osservati valori giornalieri replicati sulle ore. Dopo aver raggruppato i record per giorno OPAS, ciascun giorno completo presenta un unico valore distinto, ripetuto sulle 24 ore. Il valore unico osservato nelle ore di ciascun giorno coincide con il valore restituito dall’endpoint giornaliero `/series-data-dd`.
+Per la serie PM10 a cadenza giornaliera, interrogando l'endpoint orario `/series-data`, sono stati osservati valori giornalieri replicati sulle ore. Dopo aver raggruppato i record per giorno OPAS, ciascun giorno completo presenta un unico valore distinto, ripetuto sulle 24 ore. Il valore unico osservato nelle ore di ciascun giorno coincide con il valore restituito dall'endpoint giornaliero `/series-data-dd`.
 
-Per la serie PM10 a cadenza oraria, interrogando l’endpoint giornaliero `/series-data-dd`, sono stati osservati valori coerenti con la media giornaliera dei valori orari, salvo differenze trascurabili dovute ad arrotondamenti e salvo giorni incompleti ai bordi del periodo richiesto.
+Per la serie PM10 a cadenza oraria, interrogando l'endpoint giornaliero `/series-data-dd`, sono stati osservati valori coerenti con la media giornaliera dei valori orari, salvo differenze trascurabili dovute ad arrotondamenti e salvo giorni incompleti ai bordi del periodo richiesto.
 
 ### Implicazioni
 
@@ -416,14 +417,11 @@ Osservazioni:
 * restituisce valori raw in `measure_value`;
 * in `ropas`, `measure_value` viene esposto come `value_raw`;
 * non restituisce direttamente `conversion_factor_curr` o `conversion_unit`;
-* il `series_id` nella risposta può essere diverso dall’identificativo usato nella chiamata;
-* per serie native giornaliere, l’endpoint orario può restituire il valore giornaliero replicato sulle ore.
+* per serie native giornaliere, l'endpoint orario può restituire il valore giornaliero replicato sulle ore.
 
-Chiarimento sviluppatori:
+Correzione lato API:
 
-* il comportamento sulla discrepanza di `series_id` è confermato nello stato attuale;
-* sarebbe preferibile che `series_id` nella risposta dati coincidesse con l’identificativo usato nella chiamata;
-* la discrepanza potrebbe essere corretta lato API in futuro.
+* il campo `series_id` nella risposta dati ora corrisponde allo `stpr_id`, ovvero lo stesso identificativo restituito dal catalogo serie. La discrepanza storica tra i due valori è stata corretta dagli sviluppatori OPAS.
 
 ### `/series-data-dd`
 
@@ -433,7 +431,7 @@ Osservazioni:
 * i record sono timestampati a mezzanotte del giorno di riferimento;
 * stessa convenzione temporale dei dati orari: `Etc/GMT-1`;
 * per serie native orarie, restituisce aggregati giornalieri calcolati dal backend;
-* per serie native giornaliere, restituisce il valore giornaliero coerente con quello replicato dall’endpoint orario.
+* per serie native giornaliere, restituisce il valore giornaliero coerente con quello replicato dall'endpoint orario.
 
 ### `/series-data-synchro`
 
@@ -455,7 +453,7 @@ Decisione `ropas`:
 Osservazioni:
 
 * il campo top-level è `allocations`;
-* se non ci sono allocazioni, l’API può restituire:
+* se non ci sono allocazioni, l'API può restituire:
 
 ```text
 allocations = null
@@ -495,7 +493,7 @@ I campi `campaign_id` e `campaign_name`, pur presenti nello schema OpenAPI, poss
 Osservazioni:
 
 * usando timestamp Unix epoch nel path è stato ottenuto HTTP 404;
-* usando timestamp ISO 8601 nel path l’endpoint funziona;
+* usando timestamp ISO 8601 nel path l'endpoint funziona;
 * il campo top-level restituito è `stations`.
 
 Esempio di formato funzionante:
@@ -552,7 +550,7 @@ Osservazioni:
 
 ### Layer low-level
 
-Le funzioni low-level cercano di essere fedeli all’API:
+Le funzioni low-level cercano di essere fedeli all'API:
 
 * nessuna conversione automatica delle unità;
 * nessun filtro automatico sui codici di validità;
@@ -571,8 +569,8 @@ Alcuni campi API vengono rinominati per coerenza interna:
 | `unit`                   | `parameter_unit`                                                      | unità raw                  |
 | `conversion_factor_curr` | `parameter_conv_curr`                                                 | fattore attuale            |
 | `conversion_unit`        | `parameter_conv_unit`                                                 | unità dopo conversione     |
-| `id`                     | prefisso semantico, es. `station_id`, `site_id`, `parameter_id`       | dipende dall’endpoint      |
-| `name`                   | prefisso semantico, es. `station_name`, `site_name`, `parameter_name` | dipende dall’endpoint      |
+| `id`                     | prefisso semantico, es. `station_id`, `site_id`, `parameter_id`       | dipende dall'endpoint      |
+| `name`                   | prefisso semantico, es. `station_name`, `site_name`, `parameter_name` | dipende dall'endpoint      |
 
 ### Autenticazione
 
@@ -585,43 +583,33 @@ Le funzioni high-level non devono chiamare `opas_login()` internamente né modif
 
 ### High-level functions
 
-Le funzioni high-level possono:
+Le funzioni high-level implementate sono:
 
-* eseguire join con cataloghi/metadati;
-* aggiungere fattori di conversione;
-* calcolare valori convertiti;
-* applicare filtri di qualità opzionali;
-* gestire errori parziali in loop su molte serie/stazioni.
+* `opas_convert(data, auth, keep_raw, verbose)` — conversione con fattore corrente; recupera i fattori dal catalogo serie per stazione.
+* `opas_convert_historical(data, auth, keep_raw, verbose)` — conversione con fattore storico per timestamp; recupera `conversion_history` dal catalogo serie.
+* `opas_get_year(year, region, station, daily, valid_only, auth, verbose)` — scarica un anno intero di misure per tutte le serie di una regione o stazione; gestisce errori parziali per serie.
+* `opas_annual_stats(year, region, station, parameter_id, auth, verbose)` — recupera statistiche annuali precompilate e le unisce con coordinate stazione e metadati parametro.
 
-Tuttavia devono preservare, dove possibile, i valori raw e gli identificativi originali restituiti dall’API.
+Tutte le funzioni high-level:
 
-In particolare, finché la discrepanza tra identificativo serie del catalogo e `series_id` restituito dai dati non sarà eventualmente corretta lato API, le funzioni high-level dovrebbero conservare esplicitamente anche l’identificativo usato nella chiamata, ad esempio come:
+* chiamano le funzioni pubbliche low-level, non `opas_request()` direttamente;
+* espongono `auth` e lo passano a tutte le chiamate interne;
+* non chiamano `opas_login()` internamente né modificano lo stato globale;
+* gestiscono errori parziali (serie singola che fallisce) con `tryCatch()` + warning, restituendo i risultati parziali.
 
-```text
-catalogue_series_id
-```
-
-Le funzioni high-level dovrebbero inoltre preservare la cadenza nativa della serie:
-
-```text
-parameter_cadence_type_desc
-parameter_cadence_type_min
-```
-
-per consentire all’utente di distinguere dati nativi, dati aggregati e dati replicati.
+`opas_get_year()` non implementa parallelizzazione interna. Il pattern raccomandato per regioni grandi è `parallel::makeCluster()` + `parLapply()` con oggetto `auth` esplicito. Benchmark su FVG O3 (24 serie, anno 2024): ~31s sequenziale, ~16s con 4 core (speedup ~1.9x); il bottleneck è il server OPAS, non la CPU.
 
 ## Stato dei chiarimenti ricevuti
 
 ### Identificativi delle serie
 
-Stato: risposta ricevuta.
+Stato: risolto.
 
 Sintesi:
 
-* l’identificativo restituito da `/series/{region}` è quello da usare per interrogare `/series-data/{id}/...`;
-* `series_id` nella risposta dati può attualmente essere un identificativo interno diverso;
-* sarebbe preferibile che i due identificativi coincidessero;
-* la discrepanza potrebbe essere corretta lato API in futuro.
+* l'identificativo restituito da `/series/{region}` è quello da usare per interrogare `/series-data/{id}/...`;
+* il campo `series_id` nelle risposte dati si riferiva in precedenza a un identificativo interno diverso dallo `stpr_id` del catalogo;
+* la discrepanza è stata corretta lato server dagli sviluppatori OPAS: `series_id` nelle risposte dati ora coincide con l'identificativo del catalogo.
 
 ### Codici di validità
 
@@ -633,7 +621,7 @@ Sintesi:
 * `auto_validity_code` = codici di autovalidazione;
 * `post_validity_code` = codici di validazione utente;
 * `final_validity_code` = codici finali;
-* `final_validity_code` dipende dall’agenzia e normalmente indica livelli di validazione giornaliera, mensile o annuale.
+* `final_validity_code` dipende dall'agenzia e normalmente indica livelli di validazione giornaliera, mensile o annuale.
 
 ### Fattori di conversione
 
@@ -641,9 +629,9 @@ Stato: risposta ricevuta.
 
 Sintesi:
 
-* `unit` è l’unità del valore restituito dagli endpoint dati;
+* `unit` è l'unità del valore restituito dagli endpoint dati;
 * `conversion_factor_curr` è il fattore attuale;
-* `conversion_unit` è l’unità dopo conversione;
+* `conversion_unit` è l'unità dopo conversione;
 * valore convertito = `measure_value * conversion_factor_curr`;
 * `conversion_history` va usata quando il periodo richiesto attraversa cambi di fattore;
 * `date_from` e `date_to` sono inclusivi;
@@ -651,11 +639,9 @@ Sintesi:
 
 ## TODO
 
-* Verificare la struttura reale di `conversion_history` per più parametri.
-* Definire formalmente la semantica di `opas_convert()` e `opas_convert_historical()`.
-* Decidere se `opas_get_year()` deve aggiungere sempre `catalogue_series_id`.
-* Decidere se le funzioni high-level devono emettere warning quando si richiedono dati orari per serie native giornaliere.
-* Aggiornare README e documentazione utente quando saranno implementate le funzioni high-level.
+* Decidere se `opas_get_year()` deve emettere warning quando si richiedono dati orari per serie native giornaliere.
+* Scrivere le vignette: `data-assimilation.Rmd`, `annual-kriging.Rmd`, `unit-conversion.Rmd`.
+* Quando saranno disponibili endpoint di accesso al dataset D: implementare funzioni ad hoc (verificare in particolare fondo/traffico/industriale).
 * Valutare se aggiungere ulteriori contract test live per:
   * `opas_sync_station()`;
   * `opas_get_data()` con range custom orario;
