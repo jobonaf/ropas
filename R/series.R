@@ -31,6 +31,14 @@
 #'       transform raw measurements into the reporting unit.}
 #'     \item{parameter_conv_unit}{Reporting unit after applying
 #'       \code{parameter_conv_curr}, e.g. \code{"µg/m³"}.}
+#'     \item{parameter_conv_history}{Conversion factor history as a
+#'       list-column. Each element is a \code{\link[tibble]{tibble}} with
+#'       columns \code{index} (integer), \code{value} (numeric),
+#'       \code{date_from} (character, ISO 8601 or \code{"-infinity"}),
+#'       \code{date_to} (character, ISO 8601 or \code{"infinity"}).
+#'       Use \code{parameter_conv_history[[i]]} to access the full history
+#'       for row \code{i}. Required by
+#'       \code{\link{opas_convert_historical}}.}
 #'     \item{region_istat_code, region_name}{Region identifiers.}
 #'   }
 #'
@@ -46,6 +54,10 @@
 #'
 #' # All series for a specific station
 #' opas_series(station = 1167)
+#'
+#' # Inspect conversion history for the first series
+#' s <- opas_series(region = "06")
+#' s$parameter_conv_history[[1]]
 #'
 #' # Stateless authentication object
 #' auth <- opas_auth("user@arpa.fvg.it", "my_password")
@@ -115,10 +127,33 @@ opas_series <- function(region = NULL, station = NULL, auth = NULL) {
     )
   }
   
+  # --- Normalise conversion_history -----------------------------------------
+  # The OPAS API returns conversion_history as a JSON array of interval
+  # objects. With simplifyVector = FALSE, jsonlite keeps each interval as a
+  # named list; bind_rows() would then explode the array into one row per
+  # interval, duplicating all other series fields.
+  #
+  # To preserve one row per series, we pre-collect all intervals into a single
+  # data frame per series element, wrapped in a list so that bind_rows() treats
+  # it as a list-column entry.
+  #
+  # Series with NULL or missing conversion_history (e.g. incomplete DB
+  # entries) are left as-is; they will appear as NULL in the list-column.
+  
+  res$series <- lapply(res$series, function(s) {
+    if (!is.null(s$parameter_conv_history) &&
+        length(s$parameter_conv_history) > 0L) {
+      s$parameter_conv_history <- list(
+        dplyr::bind_rows(s$parameter_conv_history)
+      )
+    }
+    s
+  })
+  
   # --- Parse ----------------------------------------------------------------
-  # opas_request() returns simplifyVector = FALSE, so res$series is a list
-  # of lists; bind_rows() flattens it into a tibble. List-columns such as
-  # parameter_conv_history are preserved as list-columns.
+  # res$series is now a list of lists where conversion_history is always a
+  # length-1 list wrapping a data frame. bind_rows() flattens the outer list
+  # into one row per series and keeps conversion_history as a list-column.
   
   out <- dplyr::bind_rows(res$series)
   

@@ -125,6 +125,46 @@
 }
 
 
+#' Collect conversion_history before bind_rows()
+#'
+#' Internal helper used by functions that call \code{dplyr::bind_rows()} on
+#' lists of parameter objects returned by the OPAS API.
+#'
+#' The OPAS API returns \code{conversion_history} as a JSON array of interval
+#' objects. With \code{simplifyVector = FALSE}, each interval is a named list;
+#' \code{bind_rows()} would explode the array into one row per interval,
+#' duplicating all other fields.
+#'
+#' This helper pre-collects all intervals for each element into a single
+#' data frame wrapped in a length-1 list, so that \code{bind_rows()} treats
+#' it as a list-column entry (one row per parameter, not one row per
+#' interval).
+#'
+#' Elements with \code{NULL} or empty \code{conversion_history} are left
+#' unchanged and will appear as \code{NULL} in the list-column.
+#'
+#' @param lst A list of named lists, each representing one parameter object
+#'   from the API. The field name of the history array must be supplied via
+#'   \code{field}.
+#' @param field Character scalar. Name of the list field holding the
+#'   conversion history array. Defaults to \code{"conversion_history"};
+#'   use \code{"parameter_conv_history"} for series catalogue objects.
+#'
+#' @return \code{lst} with the history field of each element replaced by a
+#'   length-1 list wrapping a \code{\link[tibble]{tibble}} of all intervals.
+#'
+#' @noRd
+.opas_collect_conv_history <- function(lst, field = "conversion_history") {
+  lapply(lst, function(x) {
+    h <- x[[field]]
+    if (!is.null(h) && length(h) > 0L) {
+      x[[field]] <- list(dplyr::bind_rows(h))
+    }
+    x
+  })
+}
+
+
 #' List OPAS monitoring sites
 #'
 #' Retrieves the table of OPAS monitoring sites.
@@ -276,6 +316,7 @@ opas_campaigns <- function(station_id, at = NULL, auth = NULL) {
   out
 }
 
+
 #' Retrieve station parameters for a specific OPAS station and parameter
 #'
 #' Retrieves detailed station metadata and the corresponding parameter
@@ -301,7 +342,8 @@ opas_campaigns <- function(station_id, at = NULL, auth = NULL) {
 #'       matching parameter series. Key columns include \code{series_id},
 #'       \code{parameter_id}, \code{parameter_name}, \code{parameter_unit},
 #'       \code{parameter_conv_curr}, and \code{parameter_conv_unit}.
-#'       \code{conversion_history} is preserved as a list-column.}
+#'       \code{conversion_history} is preserved as a list-column where each
+#'       element is a tibble of all conversion intervals for that series.}
 #'   }
 #'
 #' @export
@@ -356,6 +398,7 @@ opas_station_parameters <- function(station_id, parameter_id, auth = NULL) {
   )
   
   params_tbl <- if (!is.null(params_raw) && length(params_raw) > 0L) {
+    params_raw <- .opas_collect_conv_history(params_raw)
     dplyr::bind_rows(params_raw)
   } else {
     tibble::tibble()
@@ -463,7 +506,8 @@ opas_stations <- function(region = NULL, auth = NULL) {
 #'       parameter measured at the station. When present, fields are renamed
 #'       consistently to \code{parameter_name}, \code{parameter_unit},
 #'       \code{parameter_conv_curr}, and \code{parameter_conv_unit}.
-#'       The \code{conversion_history} column is preserved as a list-column.}
+#'       \code{conversion_history} is preserved as a list-column where each
+#'       element is a tibble of all conversion intervals for that parameter.}
 #'   }
 #'
 #' @export
@@ -473,6 +517,7 @@ opas_stations <- function(region = NULL, auth = NULL) {
 #' det <- opas_station(1167)
 #' det$station
 #' det$parameters
+#' det$parameters$conversion_history[[1]]
 #' }
 opas_station <- function(station_id, auth = NULL) {
   
@@ -509,6 +554,10 @@ opas_station <- function(station_id, auth = NULL) {
   )
   
   params_tbl <- if (!is.null(params_raw) && length(params_raw) > 0L) {
+    # Pre-collect conversion_history intervals into one data frame per
+    # parameter before bind_rows(), to prevent explosion into one row per
+    # interval. See .opas_collect_conv_history() for details.
+    params_raw <- .opas_collect_conv_history(params_raw)
     dplyr::bind_rows(params_raw)
   } else {
     tibble::tibble()
@@ -555,7 +604,8 @@ opas_station <- function(station_id, auth = NULL) {
 #'     \item{parameter_conv_unit}{Reporting unit after applying
 #'       \code{parameter_conv_curr}, e.g. \code{"µg/m³"}.}
 #'     \item{conversion_history}{List-column with historical conversion
-#'       factors; relevant for long time series spanning conversion changes.}
+#'       factors as a tibble of intervals per parameter; relevant for long
+#'       time series spanning conversion changes.}
 #'   }
 #'
 #' @export
@@ -565,6 +615,9 @@ opas_station <- function(station_id, auth = NULL) {
 #' params <- opas_parameters()
 #' params[, c("parameter_id", "parameter_name", "parameter_unit",
 #'            "parameter_conv_curr", "parameter_conv_unit")]
+#'
+#' # Inspect conversion history for the first parameter
+#' params$conversion_history[[1]]
 #' }
 opas_parameters <- function(auth = NULL) {
   
@@ -576,6 +629,11 @@ opas_parameters <- function(auth = NULL) {
       class = "opas_api_error"
     )
   }
+  
+  # Pre-collect conversion_history intervals into one data frame per parameter
+  # before bind_rows(), to prevent explosion into one row per interval.
+  # See .opas_collect_conv_history() for details.
+  res$parameters <- .opas_collect_conv_history(res$parameters)
   
   out <- dplyr::bind_rows(res$parameters)
   
@@ -605,7 +663,8 @@ opas_parameters <- function(auth = NULL) {
 #'   state. Useful for process-based parallel workflows.
 #'
 #' @return A one-row \code{\link[tibble]{tibble}} with all parameter fields.
-#'   \code{conversion_history} is preserved as a list-column;
+#'   \code{conversion_history} is preserved as a list-column where the
+#'   single element is a tibble of all conversion intervals.
 #'   \code{date_from}/\code{date_to} entries of \code{"-infinity"} and
 #'   \code{"infinity"} are left as character strings.
 #'
@@ -615,6 +674,10 @@ opas_parameters <- function(auth = NULL) {
 #' \dontrun{
 #' opas_parameter(7)   # Pressione
 #' opas_parameter(29)  # SO2
+#'
+#' # Inspect conversion history
+#' p <- opas_parameter(29)
+#' p$conversion_history[[1]]
 #' }
 opas_parameter <- function(parameter_id, auth = NULL) {
   
@@ -634,7 +697,18 @@ opas_parameter <- function(parameter_id, auth = NULL) {
     )
   }
   
+  # .opas_one_row_tibble() wraps non-scalar fields as list-columns, so
+  # conversion_history arrives as a list-column holding the raw list of
+  # interval lists. Collect the intervals into a single tibble after
+  # flattening, for consistency with opas_parameters() and opas_station().
+  # Pre-processing raw before .opas_one_row_tibble() would cause double-
+  # wrapping (list(list(tibble))); instead we fix the list-column after.
   out <- .opas_one_row_tibble(res$parameter)
+  
+  if ("conversion_history" %in% names(out) &&
+      !is.null(out$conversion_history[[1]])) {
+    out$conversion_history[[1]] <- dplyr::bind_rows(out$conversion_history[[1]])
+  }
   
   .opas_rename_cols(
     out,
