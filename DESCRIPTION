@@ -1,6 +1,6 @@
 Package: ropas
 Title: R Client for OPAS Environmental Monitoring Web Services
-Version: 0.1.0
+Version: 0.2.0
 Authors@R:
     person("Giovanni", "Bonafe", , "giovanni.bonafe@arpa.fvg.it",
            role = c("aut", "cre"),
