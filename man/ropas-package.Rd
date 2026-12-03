@@ -10,6 +10,16 @@
 
 Provides an R interface to the OPAS (OPen Air System) REST API exposed by ISPRA (Istituto Superiore per la Protezione e la Ricerca Ambientale). Functions cover authentication (JWT login and token refresh), retrieval of the national air quality monitoring network catalogue (stations, parameters, data series), and download of hourly and daily time series measurements with validity codes.
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://jobonaf.github.io/ropas}
+  \item \url{https://github.com/jobonaf/ropas}
+  \item \url{https://jobonaf.github.io/ropas/}
+  \item Report bugs at \url{https://github.com/jobonaf/ropas/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: Giovanni Bonafe \email{giovanni.bonafe@arpa.fvg.it} (\href{https://orcid.org/0000-0002-7815-8866}{ORCID})
 
