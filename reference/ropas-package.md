@@ -11,11 +11,9 @@ measurements with validity codes.
 
 Useful links:
 
-- <https://jobonaf.github.io/ropas>
+- <https://jobonaf.github.io/ropas/>
 
 - <https://github.com/jobonaf/ropas>
-
-- <https://jobonaf.github.io/ropas/>
 
 - Report bugs at <https://github.com/jobonaf/ropas/issues>
 
