@@ -15,6 +15,7 @@ permissions: read-all
 jobs:
   pkgdown:
     env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}    
       OPAS_USER: ${{ secrets.OPAS_USER }}
       OPAS_PASSWORD: ${{ secrets.OPAS_PASSWORD }}
     runs-on: ubuntu-latest

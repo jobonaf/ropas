@@ -1,0 +1,31 @@
+name: ropas
+
+channels:
+  - conda-forge
+  - nodefaults
+
+dependencies:
+  - r-base=4.5
+  - pandoc
+  - r-devtools
+  - r-pkgdown
+  - r-knitr
+  - r-rmarkdown
+  - r-ragg
+  - r-base64enc
+  - r-dplyr
+  - r-httr2
+  - r-jsonlite
+  - r-rlang
+  - r-tibble
+  - r-testthat
+  - r-withr
+  - r-covr
+  - r-remotes
+  - r-base=4.5
+  - pandoc
+  - r-devtools
+  - r-pkgdown
+  - r-knitr
+  - r-rmarkdown
+  - r-ragg
