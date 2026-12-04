@@ -1,7 +1,6 @@
 ---
 title: "Getting started with ropas"
-output:
-  rmarkdown::html_vignette
+output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Getting started with ropas}
   %\VignetteEngine{knitr::rmarkdown}
@@ -55,21 +54,27 @@ library(ropas)
 
 # Authentication
 
-For local interactive work, credentials may be loaded from a private file and
-copied to environment variables:
+For local interactive work, store the credentials in a private `.Renviron`
+file:
+
+```text
+OPAS_USER=your-user
+OPAS_PASSWORD=your-password
+```
+
+Restart R after editing `.Renviron`, then verify only that both variables are
+available:
 
 ```{r local-credentials, eval=FALSE}
-source("~/src/carminio/etc/config_secrets.R")
-
-Sys.setenv(
-  OPAS_USER = opas_config$user,
-  OPAS_PASSWORD = opas_config$password
+stopifnot(
+  nzchar(Sys.getenv("OPAS_USER")),
+  nzchar(Sys.getenv("OPAS_PASSWORD"))
 )
 ```
 
-Never commit the private configuration file. Create an explicit authentication
-object so that the workflow does not depend on package-global authentication
-state:
+Never commit `.Renviron`, passwords, or tokens. Create an explicit
+authentication object so that the workflow does not depend on package-global
+authentication state:
 
 ```{r authenticate, eval=has_opas_credentials}
 auth <- opas_auth(
@@ -111,11 +116,12 @@ as `µg/m³`.
 Verify that this series is still present before requesting data:
 
 ```{r select-series, eval=has_opas_credentials}
-selected_series <- series_fvg[series_fvg$series_id == 12900L, ]
+series_id <- 12900L
 
-if (nrow(selected_series) != 1L) {
-  stop("Expected OPAS series 12900 was not found exactly once.")
-}
+keep <- !is.na(series_fvg$series_id) &
+  series_fvg$series_id == series_id
+
+selected_series <- series_fvg[keep, ]
 
 selected_series[
   c(
@@ -134,7 +140,7 @@ hard-coding a historical interval.
 
 ```{r retrieve-data, eval=has_opas_credentials}
 o3_raw <- opas_get_data(
-  series_id = 12900L,
+  series_id = series_id,
   last_hours = 24L,
   auth = auth
 )
@@ -211,11 +217,11 @@ The same function provides alternative retrieval modes:
 
 ```{r alternative-retrieval, eval=FALSE}
 # Last seven daily aggregates
-opas_get_data(12900L, last_days = 7L, auth = auth)
+opas_get_data(series_id, last_days = 7L, auth = auth)
 
 # Hourly values for a fixed interval
 opas_get_data(
-  12900L,
+  series_id,
   start = "2024-03-01T00:00:00",
   end   = "2024-03-01T23:59:59",
   auth  = auth
@@ -223,7 +229,7 @@ opas_get_data(
 
 # Daily aggregates for a fixed interval
 opas_get_data(
-  12900L,
+  series_id,
   start = "2024-03-01T00:00:00",
   end   = "2024-03-31T23:59:59",
   daily = TRUE,
