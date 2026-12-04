@@ -1,8 +1,9 @@
 pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
-articles: {}
-last_built: 2026-12-04T08:57Z
+articles:
+  getting-started-opas: getting-started-opas.html
+last_built: 2026-12-04T20:05Z
 urls:
   reference: https://jobonaf.github.io/ropas/reference
   article: https://jobonaf.github.io/ropas/articles
