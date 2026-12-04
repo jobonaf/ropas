@@ -14,6 +14,9 @@ permissions: read-all
 
 jobs:
   pkgdown:
+    env:
+      OPAS_USER: ${{ secrets.OPAS_USER }}
+      OPAS_PASSWORD: ${{ secrets.OPAS_PASSWORD }}
     runs-on: ubuntu-latest
     # Only restrict concurrency for non-PR jobs
     concurrency:
