@@ -13,9 +13,8 @@ Provides an R interface to the OPAS (OPen Air System) REST API exposed by ISPRA 
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://jobonaf.github.io/ropas}
-  \item \url{https://github.com/jobonaf/ropas}
   \item \url{https://jobonaf.github.io/ropas/}
+  \item \url{https://github.com/jobonaf/ropas}
   \item Report bugs at \url{https://github.com/jobonaf/ropas/issues}
 }
 
