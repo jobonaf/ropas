@@ -1,0 +1,242 @@
+---
+title: "Getting started with ropas"
+output:
+  rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with ropas}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  warning = FALSE,
+  message = FALSE
+)
+
+has_opas_credentials <-
+  nzchar(Sys.getenv("OPAS_USER")) &&
+  nzchar(Sys.getenv("OPAS_PASSWORD"))
+```
+
+# Overview
+
+`ropas` provides access to the OPAS environmental monitoring web services
+maintained by ISPRA. This vignette illustrates a small end-to-end workflow:
+authentication, catalogue inspection, retrieval of 24 recent hourly
+observations, validity filtering, and conversion to the reporting unit.
+
+The live examples use the environment variables `OPAS_USER` and
+`OPAS_PASSWORD`. Credentials and tokens are never printed. If the variables
+are unavailable, the vignette remains buildable but the live API chunks are
+skipped.
+
+```{r credentials-status, echo=FALSE}
+if (!has_opas_credentials) {
+  cat(
+    "Live OPAS examples were not executed because OPAS_USER and ",
+    "OPAS_PASSWORD were unavailable during the build."
+  )
+}
+```
+
+# Installation
+
+```{r installation, eval=FALSE}
+# install.packages("pak")
+pak::pak("jobonaf/ropas")
+```
+
+```{r load}
+library(ropas)
+```
+
+# Authentication
+
+For local interactive work, credentials may be loaded from a private file and
+copied to environment variables:
+
+```{r local-credentials, eval=FALSE}
+source("~/src/carminio/etc/config_secrets.R")
+
+Sys.setenv(
+  OPAS_USER = opas_config$user,
+  OPAS_PASSWORD = opas_config$password
+)
+```
+
+Never commit the private configuration file. Create an explicit authentication
+object so that the workflow does not depend on package-global authentication
+state:
+
+```{r authenticate, eval=has_opas_credentials}
+auth <- opas_auth(
+  Sys.getenv("OPAS_USER"),
+  Sys.getenv("OPAS_PASSWORD")
+)
+```
+
+# Find a monitoring series
+
+`opas_series()` accepts either an ISTAT region code or a station identifier.
+Here the catalogue is restricted to Friuli-Venezia Giulia (`"06"`).
+
+```{r catalogue, eval=has_opas_credentials}
+series_fvg <- opas_series(region = "06", auth = auth)
+
+nrow(series_fvg)
+```
+
+A compact view of the fields most useful for selecting a series is:
+
+```{r catalogue-preview, eval=has_opas_credentials}
+series_fvg[
+  c(
+    "series_id", "series_name", "station_id", "station_name",
+    "parameter_id", "parameter_name", "parameter_unit",
+    "parameter_conv_unit", "parameter_cadence_type_desc",
+    "series_active"
+  )
+] |>
+  utils::head(6)
+```
+
+For a reproducible and lightweight website build, the following examples use
+series `12900`, ozone measured at **Brugnera - via Villa Varda**. The catalogue
+reports raw values in `ppb`; conversion metadata identifies the reporting unit
+as `µg/m³`.
+
+Verify that this series is still present before requesting data:
+
+```{r select-series, eval=has_opas_credentials}
+selected_series <- series_fvg[series_fvg$series_id == 12900L, ]
+
+if (nrow(selected_series) != 1L) {
+  stop("Expected OPAS series 12900 was not found exactly once.")
+}
+
+selected_series[
+  c(
+    "series_id", "station_id", "station_name", "parameter_name",
+    "parameter_unit", "parameter_conv_unit",
+    "parameter_cadence_type_desc", "series_active"
+  )
+]
+```
+
+# Retrieve 24 recent observations
+
+`opas_get_data()` supports recent hours, recent daily aggregates, and custom
+ranges. Using `last_hours = 24` keeps the online example small and avoids
+hard-coding a historical interval.
+
+```{r retrieve-data, eval=has_opas_credentials}
+o3_raw <- opas_get_data(
+  series_id = 12900L,
+  last_hours = 24L,
+  auth = auth
+)
+
+nrow(o3_raw)
+```
+
+The main output fields are the timestamp, raw value, raw unit, coverage, and
+validity codes:
+
+```{r data-preview, eval=has_opas_credentials}
+o3_raw[
+  c(
+    "datetime", "value_raw", "parameter_unit", "measure_perc",
+    "post_validity_code", "final_validity_code"
+  )
+] |>
+  utils::head(8)
+```
+
+OPAS timestamps are represented by `ropas` as `POSIXct` in fixed Italian
+standard time (`Etc/GMT-1`). The API's `measure_value` is exposed as
+`value_raw`.
+
+# Inspect validity
+
+For `post_validity_code`, values `0` and `1` identify valid and reconstructed
+records, while negative values identify invalid records. Keep the filtering
+step explicit:
+
+```{r validity, eval=has_opas_credentials}
+table(o3_raw$post_validity_code, useNA = "ifany")
+
+o3_valid <- o3_raw[
+  !is.na(o3_raw$post_validity_code) &
+    o3_raw$post_validity_code >= 0L,
+]
+
+nrow(o3_valid)
+```
+
+Other validity fields, including `measure_code`, `auto_validity_code`, and
+`final_validity_code`, are retained in the result. Their interpretation may
+depend on the data provider and intended use.
+
+# Convert to the reporting unit
+
+`opas_convert()` retrieves the current conversion metadata for the station and
+adds `value` and `parameter_unit_conv`. It is appropriate for a short recent
+period that does not span a factor change.
+
+```{r conversion, eval=has_opas_credentials}
+o3 <- opas_convert(o3_valid, auth = auth)
+
+o3[
+  c(
+    "datetime", "value_raw", "parameter_unit",
+    "value", "parameter_unit_conv", "post_validity_code"
+  )
+] |>
+  utils::head(8)
+```
+
+For long historical periods that may cross conversion-factor changes, use
+`opas_convert_historical()` instead.
+
+```{r historical-conversion, eval=FALSE}
+o3_historical <- opas_convert_historical(o3_raw, auth = auth)
+```
+
+# Daily aggregates and custom ranges
+
+The same function provides alternative retrieval modes:
+
+```{r alternative-retrieval, eval=FALSE}
+# Last seven daily aggregates
+opas_get_data(12900L, last_days = 7L, auth = auth)
+
+# Hourly values for a fixed interval
+opas_get_data(
+  12900L,
+  start = "2024-03-01T00:00:00",
+  end   = "2024-03-01T23:59:59",
+  auth  = auth
+)
+
+# Daily aggregates for a fixed interval
+opas_get_data(
+  12900L,
+  start = "2024-03-01T00:00:00",
+  end   = "2024-03-31T23:59:59",
+  daily = TRUE,
+  auth  = auth
+)
+```
+
+Only one retrieval mode may be used in a call: `last_hours`, `last_days`, or
+the pair `start`/`end`.
+
+# Automated website build
+
+The pkgdown workflow receives credentials from the GitHub Actions repository
+secrets `OPAS_USER` and `OPAS_PASSWORD`. Pull requests from forks and local
+checks may not receive those secrets; in that case, the live chunks are
+skipped and the vignette still builds successfully.
