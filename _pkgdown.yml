@@ -9,6 +9,14 @@ navbar:
     left: [intro, reference, articles, news]
     right: [github]
 
+articles:
+  - title: "Getting started"
+    desc: "Introductory guides in English and Italian."
+    navbar: "Getting started"
+    contents:
+      - getting-started-opas
+      - per-cominciare
+
 reference:
   - title: "Authentication"
     desc: "Login, explicit authentication objects, and session management."
@@ -35,7 +43,7 @@ reference:
     desc: "Hourly and daily measurement data."
     contents:
       - opas_get_data
-      
+
   - title: "High-level data retrieval"
     desc: "Convenience functions for retrieving complete annual datasets."
     contents:
@@ -47,7 +55,7 @@ reference:
     contents:
       - opas_convert
       - opas_convert_historical
-      
+
   - title: "Station logs"
     desc: "Station log events over date-time ranges."
     contents:

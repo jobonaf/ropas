@@ -1,0 +1,352 @@
+---
+title: "Per cominciare"
+lang: it
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Per cominciare}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  warning = FALSE,
+  message = FALSE
+)
+
+has_opas_credentials <-
+  nzchar(Sys.getenv("OPAS_USER")) &&
+  nzchar(Sys.getenv("OPAS_PASSWORD"))
+```
+
+# Introduzione
+
+`ropas` è un pacchetto R che permette di accedere ai servizi web OPAS, dedicati ai dati del monitoraggio ambientale.
+
+Con poche istruzioni è possibile:
+
+- consultare il catalogo delle serie di monitoraggio;
+- individuare una stazione e un parametro;
+- scaricare misure orarie o aggregazioni giornaliere;
+- verificare i codici di validità delle osservazioni;
+- convertire i valori nelle unità di misura previste per la rendicontazione;
+- recuperare dati relativi a periodi temporali specifici.
+
+Questa guida presenta un primo esempio completo, utilizzando le misure di
+ozono di una stazione del Friuli-Venezia Giulia. Le diverse operazioni vengono
+illustrate passo dopo passo.
+
+Gli esempi che interrogano OPAS richiedono credenziali valide. Il pacchetto usa
+variabili d'ambiente e non stampa password o token. Se le credenziali non sono
+disponibili, i chunk che richiedono l'accesso al servizio vengono saltati e la
+vignetta può comunque essere generata.
+
+```{r stato-credenziali, echo=FALSE}
+if (!has_opas_credentials) {
+  cat(
+    "Gli esempi che interrogano OPAS non sono stati eseguiti: ",
+    "le variabili OPAS_USER e OPAS_PASSWORD non sono disponibili."
+  )
+}
+```
+
+# Installazione e caricamento
+
+Il pacchetto può essere installato da GitHub con `pak`:
+
+```{r installazione, eval=FALSE}
+# install.packages("pak")
+pak::pak("jobonaf/ropas")
+```
+
+Una volta installato, è sufficiente caricarlo:
+
+```{r caricamento}
+library(ropas)
+```
+
+# Accesso al servizio OPAS
+
+È consigliabile memorizzare nome utente e password nel file privato
+`.Renviron`:
+
+```text
+OPAS_USER=your-user
+OPAS_PASSWORD=your-password
+```
+
+Dopo aver modificato `.Renviron`, riavviare R. È possibile verificare la
+presenza delle variabili senza visualizzarne il contenuto:
+
+```{r verifica-credenziali, eval=FALSE}
+stopifnot(
+  nzchar(Sys.getenv("OPAS_USER")),
+  nzchar(Sys.getenv("OPAS_PASSWORD"))
+)
+```
+
+Non inserire mai `.Renviron`, password o token in un repository Git.
+
+`opas_auth()` crea un oggetto di autenticazione esplicito, da passare alle
+funzioni che interrogano OPAS:
+
+```{r autenticazione, eval=has_opas_credentials}
+auth <- opas_auth(
+  Sys.getenv("OPAS_USER"),
+  Sys.getenv("OPAS_PASSWORD")
+)
+```
+
+# Consultare il catalogo delle serie
+
+Una serie identifica le misure di un parametro effettuate in una specifica
+stazione, con una determinata frequenza di acquisizione. `opas_series()`
+permette di consultare il catalogo per regione ISTAT o per stazione.
+
+Per ottenere le serie disponibili in Friuli-Venezia Giulia si usa il codice
+ISTAT `"06"`:
+
+```{r catalogo-fvg, eval=has_opas_credentials}
+series_fvg <- opas_series(region = "06", auth = auth)
+
+nrow(series_fvg)
+```
+
+```{r anteprima-catalogo, eval=has_opas_credentials}
+series_fvg |>
+  dplyr::select(
+    series_id,
+    station_name,
+    parameter_name,
+    parameter_unit,
+    parameter_cadence_type_desc,
+    series_active
+  ) |>
+  utils::head(6) |>
+  knitr::kable(
+    col.names = c(
+      "ID serie", "Stazione", "Parametro",
+      "Unità", "Frequenza", "Attiva"
+    ),
+    caption = "Esempio di serie disponibili in Friuli-Venezia Giulia"
+  )
+```
+
+I campi principali sono:
+
+- `series_id`: identificativo utilizzato per richiedere i dati;
+- `station_name`: nome della stazione;
+- `parameter_name`: parametro misurato;
+- `parameter_unit`: unità dei valori originali;
+- `parameter_cadence_type_desc`: frequenza di acquisizione;
+- `series_active`: stato della serie nel catalogo.
+
+# Selezionare una serie
+
+Gli esempi successivi utilizzano la serie `12900`, relativa alle misure di
+ozono presso la stazione **Brugnera - via Villa Varda**. I valori originali
+sono espressi in `ppb`; l'unità prevista per la conversione è `µg/m³`.
+
+```{r selezione-serie, eval=has_opas_credentials}
+series_id <- 12900L
+
+keep <- !is.na(series_fvg$series_id) &
+  series_fvg$series_id == series_id
+
+selected_series <- series_fvg[keep, ]
+
+selected_series |>
+  dplyr::select(
+    series_id,
+    station_name,
+    parameter_name,
+    parameter_unit,
+    parameter_conv_unit,
+    series_active
+  ) |>
+  knitr::kable(
+    col.names = c(
+      "ID serie", "Stazione", "Parametro",
+      "Unità originale", "Unità di conversione", "Attiva"
+    ),
+    caption = "Serie selezionata"
+  )
+```
+
+# Scaricare le osservazioni
+
+`opas_get_data()` può scaricare le ultime ore, le ultime aggregazioni
+giornaliere oppure un intervallo definito dall'utente. Scarichiamo le ultime
+24 ore della serie selezionata:
+
+```{r scarico-dati, eval=has_opas_credentials}
+o3_raw <- opas_get_data(
+  series_id = series_id,
+  last_hours = 24L,
+  auth = auth
+)
+
+nrow(o3_raw)
+```
+
+```{r anteprima-dati, eval=has_opas_credentials}
+o3_raw |>
+  dplyr::select(
+    datetime,
+    value_raw,
+    parameter_unit,
+    measure_perc
+  ) |>
+  utils::head(8) |>
+  dplyr::mutate(
+    datetime = format(datetime, "%d/%m/%Y %H:%M"),
+    value_raw = round(value_raw, 2),
+    measure_perc = round(measure_perc, 1)
+  ) |>
+  knitr::kable(
+    col.names = c(
+      "Data e ora", "Valore", "Unità", "Copertura (%)"
+    ),
+    caption = "Prime osservazioni di ozono"
+  )
+```
+
+`datetime` è un oggetto `POSIXct` nel fuso fisso `Etc/GMT-1` (UTC+1).
+`value_raw` corrisponde a `measure_value` nella risposta OPAS.
+
+# Controllare la validità
+
+`post_validity_code` distingue:
+
+- `0`: misura valida;
+- `1`: misura ricostruita;
+- valori negativi: misura non valida.
+
+```{r riepilogo-validita, eval=has_opas_credentials}
+validity_summary <- as.data.frame(
+  table(o3_raw$post_validity_code, useNA = "ifany")
+)
+
+names(validity_summary) <- c("Codice", "Numero osservazioni")
+
+knitr::kable(
+  validity_summary,
+  caption = "Distribuzione dei codici di validità"
+)
+```
+
+Manteniamo le misure valide e ricostruite:
+
+```{r filtro-validita, eval=has_opas_credentials}
+o3_valid <- o3_raw[
+  !is.na(o3_raw$post_validity_code) &
+    o3_raw$post_validity_code >= 0L,
+]
+
+nrow(o3_valid)
+```
+
+Il risultato conserva anche `measure_code`, `auto_validity_code` e
+`final_validity_code`. La loro interpretazione deve tenere conto delle
+indicazioni del fornitore e della finalità dell'elaborazione.
+
+# Convertire i valori
+
+`opas_convert()` recupera i metadati di conversione e aggiunge:
+
+- `value`: valore convertito;
+- `parameter_unit_conv`: unità del valore convertito.
+
+```{r conversione, eval=has_opas_credentials}
+o3 <- opas_convert(o3_valid, auth = auth)
+
+o3 |>
+  dplyr::select(
+    datetime,
+    value_raw,
+    value,
+    parameter_unit_conv
+  ) |>
+  utils::head(8) |>
+  dplyr::mutate(
+    datetime = format(datetime, "%d/%m/%Y %H:%M"),
+    value_raw = round(value_raw, 2),
+    value = round(value, 2)
+  ) |>
+  knitr::kable(
+    col.names = c(
+      "Data e ora", "Valore originale (ppb)",
+      "Valore convertito (µg/m³)", "Unità"
+    ),
+    caption = "Confronto tra valori originali e convertiti"
+  )
+```
+
+La conversione corrente è adatta a periodi recenti che non attraversano
+variazioni del fattore. Per periodi storici più estesi usare
+`opas_convert_historical()`:
+
+```{r conversione-storica, eval=FALSE}
+o3_historical <- opas_convert_historical(o3_raw, auth = auth)
+```
+
+# Altre modalità di scarico
+
+Le ultime sette aggregazioni giornaliere:
+
+```{r ultimi-giorni, eval=FALSE}
+opas_get_data(
+  series_id,
+  last_days = 7L,
+  auth = auth
+)
+```
+
+Le misure orarie del 1° marzo 2024:
+
+```{r intervallo-orario, eval=FALSE}
+opas_get_data(
+  series_id,
+  start = "2024-03-01T00:00:00",
+  end = "2024-03-01T23:59:59",
+  auth = auth
+)
+```
+
+Le aggregazioni giornaliere di marzo 2024:
+
+```{r intervallo-giornaliero, eval=FALSE}
+opas_get_data(
+  series_id,
+  start = "2024-03-01T00:00:00",
+  end = "2024-03-31T23:59:59",
+  daily = TRUE,
+  auth = auth
+)
+```
+
+In ogni chiamata va usata una sola modalità temporale: `last_hours`,
+`last_days` oppure la coppia `start`/`end`.
+
+# Utilizzare ropas nei propri progetti
+
+Il flusso di lavoro presentato comprende:
+
+1. autenticazione al servizio OPAS;
+2. consultazione del catalogo;
+3. selezione della serie;
+4. acquisizione delle osservazioni;
+5. controllo della validità;
+6. conversione nell'unità desiderata.
+
+I risultati sono oggetti R utilizzabili direttamente in elaborazioni
+statistiche, grafici, analisi di serie temporali e procedure automatizzate.
+
+# Generazione automatica della documentazione
+
+La vignetta viene pubblicata nel sito generato con `pkgdown`. Il workflow di
+GitHub Actions riceve le credenziali dai repository secrets `OPAS_USER` e
+`OPAS_PASSWORD`. Se i secrets non sono disponibili, i chunk live vengono
+saltati e la documentazione viene comunque generata.
