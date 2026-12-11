@@ -22,8 +22,7 @@ has_opas_credentials <-
 
 # Overview
 
-`ropas` provides access to the OPAS environmental monitoring web services
-maintained by ISPRA. This vignette illustrates a small end-to-end workflow:
+`ropas` provides access to the OPAS environmental monitoring web services. This vignette illustrates a small end-to-end workflow:
 authentication, catalogue inspection, retrieval of 24 recent hourly
 observations, validity filtering, and conversion to the reporting unit.
 
