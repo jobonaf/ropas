@@ -3,10 +3,9 @@
 ## Overview
 
 `ropas` provides access to the OPAS environmental monitoring web
-services maintained by ISPRA. This vignette illustrates a small
-end-to-end workflow: authentication, catalogue inspection, retrieval of
-24 recent hourly observations, validity filtering, and conversion to the
-reporting unit.
+services. This vignette illustrates a small end-to-end workflow:
+authentication, catalogue inspection, retrieval of 24 recent hourly
+observations, validity filtering, and conversion to the reporting unit.
 
 The live examples use the environment variables `OPAS_USER` and
 `OPAS_PASSWORD`. Credentials and tokens are never printed. If the
@@ -164,14 +163,14 @@ o3_raw[
 #> # A tibble: 8 × 6
 #>   datetime            value_raw parameter_unit measure_perc post_validity_code
 #>   <dttm>                  <dbl> <chr>                 <int>              <int>
-#> 1 2026-12-03 21:00:00       4.6 ppb                      99                  0
-#> 2 2026-12-03 22:00:00       2.9 ppb                      99                  0
-#> 3 2026-12-03 23:00:00       2.3 ppb                      99                  0
-#> 4 2026-12-04 00:00:00       2.2 ppb                      97                  0
-#> 5 2026-12-04 01:00:00       2.1 ppb                      99                  0
-#> 6 2026-12-04 02:00:00       1.2 ppb                      34                 -4
-#> 7 2026-12-04 03:00:00       1.5 ppb                      99                  0
-#> 8 2026-12-04 04:00:00       1.2 ppb                      99                  0
+#> 1 2026-12-10 17:00:00       2.5 ppb                      98                  0
+#> 2 2026-12-10 18:00:00       2   ppb                      98                  0
+#> 3 2026-12-10 19:00:00       1.6 ppb                      98                  0
+#> 4 2026-12-10 20:00:00       2.1 ppb                      97                  0
+#> 5 2026-12-10 21:00:00       1.2 ppb                      98                  0
+#> 6 2026-12-10 22:00:00       1.5 ppb                      98                  0
+#> 7 2026-12-10 23:00:00       1.4 ppb                      98                  0
+#> 8 2026-12-11 00:00:00       0.8 ppb                      97                  0
 #> # ℹ 1 more variable: final_validity_code <int>
 ```
 
@@ -226,14 +225,14 @@ o3[
 #> # A tibble: 8 × 6
 #>   datetime            value_raw parameter_unit value parameter_unit_conv
 #>   <dttm>                  <dbl> <chr>          <dbl> <chr>              
-#> 1 2026-12-03 21:00:00       4.6 ppb              9.2 µg/m³              
-#> 2 2026-12-03 22:00:00       2.9 ppb              5.8 µg/m³              
-#> 3 2026-12-03 23:00:00       2.3 ppb              4.6 µg/m³              
-#> 4 2026-12-04 00:00:00       2.2 ppb              4.4 µg/m³              
-#> 5 2026-12-04 01:00:00       2.1 ppb              4.2 µg/m³              
-#> 6 2026-12-04 03:00:00       1.5 ppb              3   µg/m³              
-#> 7 2026-12-04 04:00:00       1.2 ppb              2.4 µg/m³              
-#> 8 2026-12-04 05:00:00       0.8 ppb              1.6 µg/m³              
+#> 1 2026-12-10 17:00:00       2.5 ppb              5   µg/m³              
+#> 2 2026-12-10 18:00:00       2   ppb              4   µg/m³              
+#> 3 2026-12-10 19:00:00       1.6 ppb              3.2 µg/m³              
+#> 4 2026-12-10 20:00:00       2.1 ppb              4.2 µg/m³              
+#> 5 2026-12-10 21:00:00       1.2 ppb              2.4 µg/m³              
+#> 6 2026-12-10 22:00:00       1.5 ppb              3   µg/m³              
+#> 7 2026-12-10 23:00:00       1.4 ppb              2.8 µg/m³              
+#> 8 2026-12-11 00:00:00       0.8 ppb              1.6 µg/m³              
 #> # ℹ 1 more variable: post_validity_code <int>
 ```
 

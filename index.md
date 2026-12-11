@@ -1,43 +1,87 @@
 # ropas
 
-![](reference/figures/logo.png)
+[![Lifecycle:
+experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+[![R-CMD-check](https://github.com/jobonaf/ropas/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/jobonaf/ropas/actions/workflows/R-CMD-check.yaml)
+[![Codecov test
+coverage](https://codecov.io/gh/jobonaf/ropas/graph/badge.svg)](https://app.codecov.io/gh/jobonaf/ropas)
+[![api-contract](https://github.com/jobonaf/ropas/actions/workflows/api-contract.yaml/badge.svg)](https://github.com/jobonaf/ropas/actions/workflows/api-contract.yaml)
 
 `ropas` is an R client for the [OPAS](https://opas.isprambiente.it)
 (OPen Air System) REST API.
 
-The package provides access to OPAS web-service endpoints for:
+The package provides access to the OPAS endpoints for:
 
-- station metadata;
-- parameter metadata;
-- data series catalogues;
-- hourly and daily measurements;
-- incremental synchronisation endpoints;
-- pre-computed annual statistics and regulatory limit reference tables.
+- monitoring stations, sites and campaigns;
+- parameters and data-series catalogues;
+- hourly measurements and daily aggregates;
+- current and historical unit conversion;
+- incremental synchronisation;
+- annual statistics and regulatory reference tables.
 
-OPAS is used by some Italian environmental agencies. `ropas` does not
-assume that OPAS represents the full official national air-quality
-network; it simply provides an R interface to the available API
-endpoints.
+OPAS contains data supplied by participating Italian environmental
+agencies. The catalogue exposed by the service should not be assumed to
+represent the complete official national air-quality monitoring network.
+
+> \[!IMPORTANT\] `ropas` is an independent, community-developed client.
+> It is not affiliated with, endorsed by, or maintained by the
+> organisation that operates OPAS. In particular, OPAS is not maintained
+> or managed by ISPRA. The hostname and references to ISPRA identify the
+> public endpoint currently used by the client, not responsibility for
+> operating the OPAS platform.
+
+## Documentation
+
+- [Package website](https://jobonaf.github.io/ropas/)
+- [Getting
+  started](https://jobonaf.github.io/ropas/articles/getting-started-opas.html)
+- [Per
+  cominciare](https://jobonaf.github.io/ropas/articles/per-cominciare.html)
+- [Function
+  reference](https://jobonaf.github.io/ropas/reference/index.html)
 
 ## Installation
 
+Install the development version from GitHub:
+
 ``` r
 
-# install.packages("devtools")
-devtools::install_github("jobonaf/ropas")
+# install.packages("pak")
+pak::pak("jobonaf/ropas")
+```
+
+Alternatively:
+
+``` r
+
+# install.packages("remotes")
+remotes::install_github("jobonaf/ropas")
 ```
 
 ## Quick start
+
+Store credentials in environment variables, for example in a private
+`.Renviron` file:
+
+``` text
+OPAS_USER=your-user
+OPAS_PASSWORD=your-password
+```
+
+Restart R after editing `.Renviron`, then use an explicit authentication
+object:
 
 ``` r
 
 library(ropas)
 
-# Authenticate for an interactive session
-opas_login("your@email.it", "yourpassword")
+auth <- opas_auth(
+  Sys.getenv("OPAS_USER"),
+  Sys.getenv("OPAS_PASSWORD")
+)
 
-# Browse available series for Friuli-Venezia Giulia (ISTAT code "06")
-series <- opas_series(region = "06")
+# Browse series available for Friuli-Venezia Giulia (ISTAT code "06")
+series <- opas_series(region = "06", auth = auth)
 
 series[, c(
   "series_id",
@@ -48,350 +92,283 @@ series[, c(
   "parameter_conv_unit"
 )]
 
-# Download the last 24 hours for a known series
-data <- opas_get_data(series_id = 12900, last_hours = 24)
+# Download the last 24 hourly observations for a known series
+data <- opas_get_data(
+  series_id = 12900L,
+  last_hours = 24L,
+  auth = auth
+)
 
-data
+# Keep valid and reconstructed observations
+data_usable <- data[
+  !is.na(data$post_validity_code) &
+    data$post_validity_code >= 0L,
+]
+
+# Convert from the raw unit to the current reporting unit
+data_converted <- opas_convert(data_usable, auth = auth)
 ```
 
-[`opas_get_data()`](https://jobonaf.github.io/ropas/reference/opas_get_data.md)
-returns raw measurement values as provided by the API. Higher-level
-helpers for joins, unit conversion and quality filtering may be added in
-future versions.
+The introductory vignettes provide the same workflow with live,
+lightweight queries against OPAS.
 
 ## Authentication
 
-Interactive workflows can use:
+Interactive workflows can store authentication state for the current R
+session:
 
 ``` r
 
-opas_login("your@email.it", "yourpassword")
+opas_login(
+  Sys.getenv("OPAS_USER"),
+  Sys.getenv("OPAS_PASSWORD")
+)
 ```
 
-Authentication state is stored internally for the current R session and
-is used automatically by API functions.
-
-For advanced or process-based parallel workflows, use an explicit
-authentication object:
+API functions then use the stored state automatically. For reproducible,
+non-interactive or process-based workflows, prefer an explicit object:
 
 ``` r
 
-auth <- opas_auth("your@email.it", "yourpassword")
-```
-
-Functions that support an `auth` argument can then receive this object
-explicitly, avoiding reliance on package-global authentication state in
-worker processes:
-
-``` r
+auth <- opas_auth(
+  Sys.getenv("OPAS_USER"),
+  Sys.getenv("OPAS_PASSWORD")
+)
 
 series <- opas_series(region = "06", auth = auth)
-data   <- opas_get_data(series_id = 12900, last_hours = 24, auth = auth)
+data <- opas_get_data(12900L, last_hours = 24L, auth = auth)
 ```
 
-You can retrieve the current internal authentication state with:
+Inspect or clear the package-global state with:
 
 ``` r
 
-auth <- opas_current_auth()
-```
-
-Logout clears local authentication state and attempts server-side logout
-on a best-effort basis:
-
-``` r
-
+opas_current_auth()
 opas_logout()
 ```
 
-## Diagnostics
-
-Request-level diagnostic messages can be enabled with:
-
-``` r
-
-options(ropas.verbose = TRUE)
-```
-
-This prints basic request/response information, such as the endpoint
-path and HTTP status code.
-
-Some OPAS endpoints may return gzip-compressed responses without a
-usable `Content-Encoding` header. `ropas` applies a fallback manual
-decompression strategy and warns when this happens. In operational
-pipelines, these warnings can be disabled with:
-
-``` r
-
-options(ropas.warn_unexpected_gzip = FALSE)
-```
+[`opas_logout()`](https://jobonaf.github.io/ropas/reference/opas_logout.md)
+clears the local authentication state and attempts a server-side logout
+on a best-effort basis.
 
 ## Main functions
-
-### Authentication
-
-| Function | Description |
-|----|----|
-| `opas_login(email, password)` | Authenticate and store credentials internally for the current R session |
-| `opas_auth(email, password)` | Return an explicit authentication object without modifying internal state |
-| [`opas_current_auth()`](https://jobonaf.github.io/ropas/reference/opas_current_auth.md) | Return the current internal authentication object |
-| [`opas_logout()`](https://jobonaf.github.io/ropas/reference/opas_logout.md) | Clear authentication state and attempt server-side logout |
 
 ### Metadata
 
 | Function | Description |
 |----|----|
-| `opas_stations(region = NULL, auth = NULL)` | List monitoring stations, optionally filtered by ISTAT region code |
-| `opas_station(station_id, auth = NULL)` | Retrieve detailed metadata for a single station |
-| `opas_parameters(auth = NULL)` | List measured parameters and conversion metadata |
-| `opas_parameter(parameter_id, auth = NULL)` | Retrieve detailed metadata for a single parameter |
-| `opas_parameter_types(auth = NULL)` | List OPAS parameter categories |
-| `opas_series(region = NULL, station = NULL, auth = NULL)` | List available data series |
+| [`opas_stations()`](https://jobonaf.github.io/ropas/reference/opas_stations.md) | List stations, optionally filtered by ISTAT region code |
+| [`opas_station()`](https://jobonaf.github.io/ropas/reference/opas_station.md) | Retrieve one station and its metadata |
+| [`opas_sites()`](https://jobonaf.github.io/ropas/reference/opas_sites.md) | Retrieve monitoring-site metadata |
+| [`opas_campaigns()`](https://jobonaf.github.io/ropas/reference/opas_campaigns.md) | Retrieve campaign allocations for a station |
+| [`opas_parameters()`](https://jobonaf.github.io/ropas/reference/opas_parameters.md) | List parameters and conversion metadata |
+| [`opas_parameter()`](https://jobonaf.github.io/ropas/reference/opas_parameter.md) | Retrieve one parameter |
+| [`opas_parameter_types()`](https://jobonaf.github.io/ropas/reference/opas_parameter_types.md) | List parameter categories |
+| [`opas_station_parameters()`](https://jobonaf.github.io/ropas/reference/opas_station_parameters.md) | Retrieve parameter metadata for a station |
+| [`opas_series()`](https://jobonaf.github.io/ropas/reference/opas_series.md) | List available data series |
 
-### Measurements
+### Measurements and conversion
 
 | Function | Description |
 |----|----|
-| `opas_get_data(series_id, ..., auth = NULL)` | Download hourly or daily time series measurements |
+| [`opas_get_data()`](https://jobonaf.github.io/ropas/reference/opas_get_data.md) | Download hourly measurements or daily aggregates |
+| [`opas_get_year()`](https://jobonaf.github.io/ropas/reference/opas_get_year.md) | Retrieve annual data for a station or region |
+| [`opas_convert()`](https://jobonaf.github.io/ropas/reference/opas_convert.md) | Apply the current conversion factor |
+| [`opas_convert_historical()`](https://jobonaf.github.io/ropas/reference/opas_convert_historical.md) | Apply factors valid at each observation date |
 
 ### Synchronisation
 
 | Function | Description |
 |----|----|
-| `opas_sync_series(series_id, since, auth = NULL)` | Retrieve records inserted or updated after a timestamp for one series |
-| `opas_sync_station(station_id, since, auth = NULL)` | Retrieve updated records for all series at one station |
-| `opas_sync_region(region, since, auth = NULL)` | Retrieve updated records for all series in a region |
+| [`opas_sync_series()`](https://jobonaf.github.io/ropas/reference/opas_sync_series.md) | Retrieve records inserted or updated for one series |
+| [`opas_sync_station()`](https://jobonaf.github.io/ropas/reference/opas_sync_station.md) | Retrieve updates for a station |
+| [`opas_sync_region()`](https://jobonaf.github.io/ropas/reference/opas_sync_region.md) | Retrieve updates for a region |
 
-### Statistics and regulatory limits
+### Statistics and regulatory references
 
 | Function | Description |
 |----|----|
-| `opas_limits(auth = NULL)` | Retrieve regulatory limit definitions |
-| `opas_statistics(auth = NULL)` | Retrieve statistic type definitions |
-| `opas_statistics_limits(auth = NULL)` | Retrieve statistic-pollutant-limit mappings |
-| `opas_get_station_stats(station_id, year, auth = NULL)` | Retrieve annual statistics for a station |
-| `opas_get_series_stats(series_id, year, auth = NULL)` | Retrieve annual statistics for a series |
+| [`opas_annual_stats()`](https://jobonaf.github.io/ropas/reference/opas_annual_stats.md) | Retrieve annual statistics for a station or region |
+| [`opas_get_station_stats()`](https://jobonaf.github.io/ropas/reference/opas_get_station_stats.md) | Retrieve pre-computed annual station statistics |
+| [`opas_get_series_stats()`](https://jobonaf.github.io/ropas/reference/opas_get_series_stats.md) | Retrieve pre-computed annual series statistics |
+| [`opas_limits()`](https://jobonaf.github.io/ropas/reference/opas_limits.md) | Retrieve limit definitions |
+| [`opas_statistics()`](https://jobonaf.github.io/ropas/reference/opas_statistics.md) | Retrieve statistic definitions |
+| [`opas_statistics_limits()`](https://jobonaf.github.io/ropas/reference/opas_statistics_limits.md) | Retrieve statistic-pollutant-limit mappings |
 
 ## Retrieving data
 
 [`opas_get_data()`](https://jobonaf.github.io/ropas/reference/opas_get_data.md)
-supports three retrieval modes.
+supports three mutually exclusive retrieval modes:
 
 ``` r
 
-# Last N hours: raw hourly data
-opas_get_data(series_id = 12900, last_hours = 24)
+# Last N hourly observations
+opas_get_data(12900L, last_hours = 24L, auth = auth)
 
-# Last N days: daily aggregates
-opas_get_data(series_id = 12900, last_days = 30)
+# Last N daily aggregates
+opas_get_data(12900L, last_days = 30L, auth = auth)
 
-# Custom range: hourly data
+# Custom range, hourly observations
 opas_get_data(
-  series_id = 12900,
+  12900L,
   start = "2026-01-01T00:00:00",
-  end   = "2026-03-31T23:59:59"
+  end = "2026-03-31T23:59:59",
+  auth = auth
 )
 
-# Custom range: daily aggregates
+# Custom range, daily aggregates
 opas_get_data(
-  series_id = 12900,
+  12900L,
   start = "2026-01-01T00:00:00",
-  end   = "2026-03-31T23:59:59",
-  daily = TRUE
+  end = "2026-03-31T23:59:59",
+  daily = TRUE,
+  auth = auth
 )
 ```
 
-The returned tibble includes context columns such as:
-
-- `series_id`;
-- `station_id`;
-- `station_name`;
-- `parameter_name`;
-- `parameter_unit`.
-
-The measurement column is:
-
-- `value_raw`: raw value returned by the API.
-
-The original API column `measure_value` is replaced by `value_raw` for a
-cleaner interface.
+The returned tibble includes series, station and parameter context. The
+API field `measure_value` is exposed as `value_raw`.
 
 ## Units and conversion factors
 
-Measurement endpoints return raw instrument values. Conversion metadata
-is available from catalogue endpoints such as
-[`opas_series()`](https://jobonaf.github.io/ropas/reference/opas_series.md)
-and
-[`opas_parameters()`](https://jobonaf.github.io/ropas/reference/opas_parameters.md):
+Measurement endpoints return raw instrument values. Catalogue endpoints
+expose:
 
-- `parameter_unit`: raw measurement unit;
+- `parameter_unit`: raw unit;
 - `parameter_conv_curr`: current conversion factor;
-- `parameter_conv_unit`: reporting unit after conversion.
+- `parameter_conv_unit`: reporting unit;
+- `conversion_history`: dated conversion intervals, when available.
 
-Automatic unit conversion is intentionally left to future higher-level
-helpers.
+For short recent periods, apply the current factor:
+
+``` r
+
+converted <- opas_convert(data, auth = auth)
+```
+
+For periods that may cross a factor change:
+
+``` r
+
+converted <- opas_convert_historical(data, auth = auth)
+```
+
+Both helpers preserve `value_raw` and add the converted value and unit.
 
 ## Validity codes
 
-The `post_validity_code` column is the primary field for basic quality
-filtering.
+`post_validity_code` is the primary field for basic filtering:
 
-|   Code | Meaning                      |
-|-------:|------------------------------|
-|    `0` | Valid                        |
-|    `1` | Reconstructed                |
-|   `-1` | Suspect                      |
-| `< -1` | Invalid for different causes |
+|   Code | Meaning                   |
+|-------:|---------------------------|
+|    `0` | Valid                     |
+|    `1` | Reconstructed             |
+|   `-1` | Suspect                   |
+| `< -1` | Invalid for another cause |
 
-A conservative filter for strictly valid values is:
-
-``` r
-
-data_valid <- data[data$post_validity_code == 0, ]
-```
-
-A broader filter that keeps valid and reconstructed values is:
+Strictly valid observations:
 
 ``` r
 
-data_usable <- data[data$post_validity_code >= 0, ]
+data_valid <- data[
+  !is.na(data$post_validity_code) &
+    data$post_validity_code == 0L,
+]
 ```
 
-Other validity-related fields such as `measure_code`,
-`auto_validity_code`, `station_code`, and `final_validity_code` are
-preserved in the output when provided by the API.
+Valid and reconstructed observations:
+
+``` r
+
+data_usable <- data[
+  !is.na(data$post_validity_code) &
+    data$post_validity_code >= 0L,
+]
+```
+
+Other validity fields, including `measure_code`, `auto_validity_code`
+and `final_validity_code`, are retained when supplied by the API. Their
+meaning must be interpreted in the context of the data provider and
+intended use.
 
 ## Timestamps
 
-`measure_date_time` strings returned by OPAS measurement endpoints do
-not carry an explicit timezone offset.
-
-They are parsed by `ropas` as Italian standard time, i.e. UTC+1 fixed
-with no daylight saving adjustment, using:
+Measurement timestamps do not include an explicit offset. `ropas` parses
+them as fixed Italian standard time, UTC+1 without daylight-saving
+adjustment:
 
 ``` r
 
 tz = "Etc/GMT-1"
 ```
 
-The parsed column is named `datetime`.
-
-For daily aggregates (`last_days` or `daily = TRUE`), records are
-timestamped at midnight (`00:00:00`) of the reference day.
-
-Synchronisation timestamps such as `measure_insert_ts` and
-`measure_update_ts` are parsed as UTC when returned by the corresponding
-API endpoints.
+The parsed column is `datetime`. Daily aggregates are timestamped at
+midnight of the reference day. Synchronisation timestamps are parsed as
+UTC when the corresponding endpoints provide them.
 
 ## Incremental synchronisation
 
-OPAS exposes endpoints for incremental updates.
-
-Retrieve updates for a single series:
-
 ``` r
 
-updates <- opas_sync_series(
-  series_id = 12900,
-  since = "2026-06-01T00:00:00"
+opas_sync_series(
+  series_id = 12900L,
+  since = "2026-06-01T00:00:00",
+  auth = auth
 )
-```
 
-Retrieve updates for all series at a station:
-
-``` r
-
-updates <- opas_sync_station(
-  station_id = 1167,
-  since = "2026-06-01T00:00:00"
+opas_sync_station(
+  station_id = 1167L,
+  since = "2026-06-01T00:00:00",
+  auth = auth
 )
-```
 
-Retrieve updates for all series in a region:
-
-``` r
-
-updates <- opas_sync_region(
+opas_sync_region(
   region = "06",
-  since = "2026-06-01T00:00:00"
+  since = "2026-06-01T00:00:00",
+  auth = auth
 )
 ```
 
-Region-level synchronisation can return very large results. Prefer
-recent timestamps or station-level synchronisation for operational
-pipelines.
+Region-level synchronisation may return large results. Prefer recent
+timestamps or station-level requests in operational pipelines.
 
-## Annual statistics
+## Diagnostics
 
-Annual pre-computed statistics can be retrieved for stations or
-individual series.
+Enable request-level diagnostics with:
 
 ``` r
 
-# Annual statistics for one station
-stats_station <- opas_get_station_stats(
-  station_id = 1167,
-  year = 2025
-)
-
-# Annual statistics for one series
-stats_series <- opas_get_series_stats(
-  series_id = 12900,
-  year = 2025
-)
+options(ropas.verbose = TRUE)
 ```
 
-The statistics endpoints return pre-computed results and, when
-applicable, regulatory limit information such as threshold values and
-exceedance counts.
-
-Reference tables are available through:
+Some endpoints may return gzip-compressed content without a usable
+`Content-Encoding` header. `ropas` applies a fallback decompression
+strategy. The related warnings can be disabled in controlled operational
+pipelines:
 
 ``` r
 
-limits <- opas_limits()
-stats  <- opas_statistics()
-links  <- opas_statistics_limits()
+options(ropas.warn_unexpected_gzip = FALSE)
 ```
 
 ## Region ISTAT codes
 
-The API uses two-digit ISTAT region codes. Single-digit values such as
-`6` or `"6"` are accepted and normalised internally to `"06"`.
-
-Common examples:
-
-| Code | Region                |
-|-----:|-----------------------|
-| `02` | Valle d’Aosta         |
-| `04` | Trentino-Alto Adige   |
-| `05` | Veneto                |
-| `06` | Friuli-Venezia Giulia |
-| `07` | Liguria               |
-| `08` | Emilia-Romagna        |
-| `09` | Toscana               |
-| `10` | Umbria                |
-| `11` | Marche                |
-| `12` | Lazio                 |
-| `13` | Abruzzo               |
-| `15` | Campania              |
-| `16` | Puglia                |
-
-Use:
+The API uses two-digit ISTAT region codes. Single-digit inputs such as
+`6` and `"6"` are normalised to `"06"`.
 
 ``` r
 
-opas_stations(region = "06")
-opas_series(region = "06")
+opas_stations(region = "06", auth = auth)
+opas_series(region = "06", auth = auth)
 ```
 
 ## Development status
 
-`ropas` is experimental.
-
-The package currently prioritises faithful access to OPAS API endpoints.
-Higher-level helpers for automatic joins, unit conversion, quality
-filtering, and reporting workflows may be added in future versions.
+`ropas` is experimental. The package prioritises faithful access to the
+OPAS API, explicit handling of authentication and validity metadata, and
+reproducible retrieval and conversion workflows. API availability,
+catalogue contents and response schemas remain external dependencies and
+may change.
 
 ## License
 

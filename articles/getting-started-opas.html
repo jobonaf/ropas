@@ -37,7 +37,10 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/getting-started-opas.html">Getting started with ropas</a></li>
+<li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Getting started</h6></li>
+    <li><a class="dropdown-item" href="../articles/getting-started-opas.html">Getting started with ropas</a></li>
+    <li><a class="dropdown-item" href="../articles/per-cominciare.html">Per cominciare</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -69,10 +72,10 @@
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
 <p><code>ropas</code> provides access to the OPAS environmental
-monitoring web services maintained by ISPRA. This vignette illustrates a
-small end-to-end workflow: authentication, catalogue inspection,
-retrieval of 24 recent hourly observations, validity filtering, and
-conversion to the reporting unit.</p>
+monitoring web services. This vignette illustrates a small end-to-end
+workflow: authentication, catalogue inspection, retrieval of 24 recent
+hourly observations, validity filtering, and conversion to the reporting
+unit.</p>
 <p>The live examples use the environment variables
 <code>OPAS_USER</code> and <code>OPAS_PASSWORD</code>. Credentials and
 tokens are never printed. If the variables are unavailable, the vignette
@@ -201,14 +204,14 @@ coverage, and validity codes:</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 8 × 6</span></span></span>
 <span><span class="co">#&gt;   datetime            value_raw parameter_unit measure_perc post_validity_code</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> 2026-12-03 <span style="color: #949494;">21:00:00</span>       4.6 ppb                      99                  0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> 2026-12-03 <span style="color: #949494;">22:00:00</span>       2.9 ppb                      99                  0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> 2026-12-03 <span style="color: #949494;">23:00:00</span>       2.3 ppb                      99                  0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> 2026-12-04 <span style="color: #949494;">00:00:00</span>       2.2 ppb                      97                  0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> 2026-12-04 <span style="color: #949494;">01:00:00</span>       2.1 ppb                      99                  0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> 2026-12-04 <span style="color: #949494;">02:00:00</span>       1.2 ppb                      34                 -<span style="color: #BB0000;">4</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> 2026-12-04 <span style="color: #949494;">03:00:00</span>       1.5 ppb                      99                  0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> 2026-12-04 <span style="color: #949494;">04:00:00</span>       1.2 ppb                      99                  0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> 2026-12-10 <span style="color: #949494;">17:00:00</span>       2.5 ppb                      98                  0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> 2026-12-10 <span style="color: #949494;">18:00:00</span>       2   ppb                      98                  0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> 2026-12-10 <span style="color: #949494;">19:00:00</span>       1.6 ppb                      98                  0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> 2026-12-10 <span style="color: #949494;">20:00:00</span>       2.1 ppb                      97                  0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> 2026-12-10 <span style="color: #949494;">21:00:00</span>       1.2 ppb                      98                  0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> 2026-12-10 <span style="color: #949494;">22:00:00</span>       1.5 ppb                      98                  0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> 2026-12-10 <span style="color: #949494;">23:00:00</span>       1.4 ppb                      98                  0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> 2026-12-11 <span style="color: #949494;">00:00:00</span>       0.8 ppb                      97                  0</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: final_validity_code &lt;int&gt;</span></span></span></code></pre></div>
 <p>OPAS timestamps are represented by <code>ropas</code> as
 <code>POSIXct</code> in fixed Italian standard time
@@ -259,14 +262,14 @@ period that does not span a factor change.</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 8 × 6</span></span></span>
 <span><span class="co">#&gt;   datetime            value_raw parameter_unit value parameter_unit_conv</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> 2026-12-03 <span style="color: #949494;">21:00:00</span>       4.6 ppb              9.2 µg/m³              </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> 2026-12-03 <span style="color: #949494;">22:00:00</span>       2.9 ppb              5.8 µg/m³              </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> 2026-12-03 <span style="color: #949494;">23:00:00</span>       2.3 ppb              4.6 µg/m³              </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> 2026-12-04 <span style="color: #949494;">00:00:00</span>       2.2 ppb              4.4 µg/m³              </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> 2026-12-04 <span style="color: #949494;">01:00:00</span>       2.1 ppb              4.2 µg/m³              </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> 2026-12-04 <span style="color: #949494;">03:00:00</span>       1.5 ppb              3   µg/m³              </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> 2026-12-04 <span style="color: #949494;">04:00:00</span>       1.2 ppb              2.4 µg/m³              </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> 2026-12-04 <span style="color: #949494;">05:00:00</span>       0.8 ppb              1.6 µg/m³              </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> 2026-12-10 <span style="color: #949494;">17:00:00</span>       2.5 ppb              5   µg/m³              </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> 2026-12-10 <span style="color: #949494;">18:00:00</span>       2   ppb              4   µg/m³              </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> 2026-12-10 <span style="color: #949494;">19:00:00</span>       1.6 ppb              3.2 µg/m³              </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> 2026-12-10 <span style="color: #949494;">20:00:00</span>       2.1 ppb              4.2 µg/m³              </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> 2026-12-10 <span style="color: #949494;">21:00:00</span>       1.2 ppb              2.4 µg/m³              </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> 2026-12-10 <span style="color: #949494;">22:00:00</span>       1.5 ppb              3   µg/m³              </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> 2026-12-10 <span style="color: #949494;">23:00:00</span>       1.4 ppb              2.8 µg/m³              </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> 2026-12-11 <span style="color: #949494;">00:00:00</span>       0.8 ppb              1.6 µg/m³              </span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: post_validity_code &lt;int&gt;</span></span></span></code></pre></div>
 <p>For long historical periods that may cross conversion-factor changes,
 use <code><a href="../reference/opas_convert_historical.html">opas_convert_historical()</a></code> instead.</p>

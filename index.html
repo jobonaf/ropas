@@ -40,7 +40,10 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/getting-started-opas.html">Getting started with ropas</a></li>
+<li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Getting started</h6></li>
+    <li><a class="dropdown-item" href="articles/getting-started-opas.html">Getting started with ropas</a></li>
+    <li><a class="dropdown-item" href="articles/per-cominciare.html">Per cominciare</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -54,43 +57,65 @@
   </div>
 </nav><div class="container template-home">
 <div class="row">
-  <main id="main" class="col-md-9"><p><img src="reference/figures/logo.png" align="right" height="139"></p>
-<div class="section level1">
+  <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header">
 <img src="logo.png" class="logo" alt=""><h1 id="ropas">ropas<a class="anchor" aria-label="anchor" href="#ropas"></a>
 </h1>
 </div>
-<!-- badges: start -->
-
+<p><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a> <a href="https://github.com/jobonaf/ropas/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/jobonaf/ropas/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a> <a href="https://app.codecov.io/gh/jobonaf/ropas" class="external-link"><img src="https://codecov.io/gh/jobonaf/ropas/graph/badge.svg" alt="Codecov test coverage"></a> <a href="https://github.com/jobonaf/ropas/actions/workflows/api-contract.yaml" class="external-link"><img src="https://github.com/jobonaf/ropas/actions/workflows/api-contract.yaml/badge.svg" alt="api-contract"></a></p>
 <p><code>ropas</code> is an R client for the <a href="https://opas.isprambiente.it" class="external-link">OPAS</a> (OPen Air System) REST API.</p>
-<p>The package provides access to OPAS web-service endpoints for:</p>
+<p>The package provides access to the OPAS endpoints for:</p>
 <ul>
-<li>station metadata;</li>
-<li>parameter metadata;</li>
-<li>data series catalogues;</li>
-<li>hourly and daily measurements;</li>
-<li>incremental synchronisation endpoints;</li>
-<li>pre-computed annual statistics and regulatory limit reference tables.</li>
+<li>monitoring stations, sites and campaigns;</li>
+<li>parameters and data-series catalogues;</li>
+<li>hourly measurements and daily aggregates;</li>
+<li>current and historical unit conversion;</li>
+<li>incremental synchronisation;</li>
+<li>annual statistics and regulatory reference tables.</li>
 </ul>
-<p>OPAS is used by some Italian environmental agencies. <code>ropas</code> does not assume that OPAS represents the full official national air-quality network; it simply provides an R interface to the available API endpoints.</p>
+<p>OPAS contains data supplied by participating Italian environmental agencies. The catalogue exposed by the service should not be assumed to represent the complete official national air-quality monitoring network.</p>
+<blockquote>
+<p>[!IMPORTANT] <code>ropas</code> is an independent, community-developed client. It is not affiliated with, endorsed by, or maintained by the organisation that operates OPAS. In particular, OPAS is not maintained or managed by ISPRA. The hostname and references to ISPRA identify the public endpoint currently used by the client, not responsibility for operating the OPAS platform.</p>
+</blockquote>
+<div class="section level2">
+<h2 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a>
+</h2>
+<ul>
+<li><a href="https://jobonaf.github.io/ropas/">Package website</a></li>
+<li><a href="https://jobonaf.github.io/ropas/articles/getting-started-opas.html">Getting started</a></li>
+<li><a href="https://jobonaf.github.io/ropas/articles/per-cominciare.html">Per cominciare</a></li>
+<li><a href="https://jobonaf.github.io/ropas/reference/index.html">Function reference</a></li>
+</ul>
+</div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
+<p>Install the development version from GitHub:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># install.packages("devtools")</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"jobonaf/ropas"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
+<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"jobonaf/ropas"</span><span class="op">)</span></span></code></pre></div>
+<p>Alternatively:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"jobonaf/ropas"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="quick-start">Quick start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
 </h2>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<p>Store credentials in environment variables, for example in a private <code>.Renviron</code> file:</p>
+<pre class="text"><code><span><span class="va">OPAS_USER</span><span class="op">=</span><span class="va">your</span><span class="op">-</span><span class="va">user</span></span>
+<span><span class="va">OPAS_PASSWORD</span><span class="op">=</span><span class="va">your</span><span class="op">-</span><span class="va">password</span></span></code></pre>
+<p>Restart R after editing <code>.Renviron</code>, then use an explicit authentication object:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://jobonaf.github.io/ropas/">ropas</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Authenticate for an interactive session</span></span>
-<span><span class="fu"><a href="reference/opas_login.html">opas_login</a></span><span class="op">(</span><span class="st">"your@email.it"</span>, <span class="st">"yourpassword"</span><span class="op">)</span></span>
+<span><span class="va">auth</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/opas_auth.html">opas_auth</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"OPAS_USER"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"OPAS_PASSWORD"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Browse available series for Friuli-Venezia Giulia (ISTAT code "06")</span></span>
-<span><span class="va">series</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/opas_series.html">opas_series</a></span><span class="op">(</span>region <span class="op">=</span> <span class="st">"06"</span><span class="op">)</span></span>
+<span><span class="co"># Browse series available for Friuli-Venezia Giulia (ISTAT code "06")</span></span>
+<span><span class="va">series</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/opas_series.html">opas_series</a></span><span class="op">(</span>region <span class="op">=</span> <span class="st">"06"</span>, auth <span class="op">=</span> <span class="va">auth</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">series</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"series_id"</span>,</span>
@@ -101,79 +126,50 @@
 <span>  <span class="st">"parameter_conv_unit"</span></span>
 <span><span class="op">)</span><span class="op">]</span></span>
 <span></span>
-<span><span class="co"># Download the last 24 hours for a known series</span></span>
-<span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/opas_get_data.html">opas_get_data</a></span><span class="op">(</span>series_id <span class="op">=</span> <span class="fl">12900</span>, last_hours <span class="op">=</span> <span class="fl">24</span><span class="op">)</span></span>
+<span><span class="co"># Download the last 24 hourly observations for a known series</span></span>
+<span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/opas_get_data.html">opas_get_data</a></span><span class="op">(</span></span>
+<span>  series_id <span class="op">=</span> <span class="fl">12900L</span>,</span>
+<span>  last_hours <span class="op">=</span> <span class="fl">24L</span>,</span>
+<span>  auth <span class="op">=</span> <span class="va">auth</span></span>
+<span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">data</span></span></code></pre></div>
-<p><code><a href="reference/opas_get_data.html">opas_get_data()</a></code> returns raw measurement values as provided by the API. Higher-level helpers for joins, unit conversion and quality filtering may be added in future versions.</p>
+<span><span class="co"># Keep valid and reconstructed observations</span></span>
+<span><span class="va">data_usable</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">[</span></span>
+<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">post_validity_code</span><span class="op">)</span> <span class="op">&amp;</span></span>
+<span>    <span class="va">data</span><span class="op">$</span><span class="va">post_validity_code</span> <span class="op">&gt;=</span> <span class="fl">0L</span>,</span>
+<span><span class="op">]</span></span>
+<span></span>
+<span><span class="co"># Convert from the raw unit to the current reporting unit</span></span>
+<span><span class="va">data_converted</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/opas_convert.html">opas_convert</a></span><span class="op">(</span><span class="va">data_usable</span>, auth <span class="op">=</span> <span class="va">auth</span><span class="op">)</span></span></code></pre></div>
+<p>The introductory vignettes provide the same workflow with live, lightweight queries against OPAS.</p>
 </div>
 <div class="section level2">
 <h2 id="authentication">Authentication<a class="anchor" aria-label="anchor" href="#authentication"></a>
 </h2>
-<p>Interactive workflows can use:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/opas_login.html">opas_login</a></span><span class="op">(</span><span class="st">"your@email.it"</span>, <span class="st">"yourpassword"</span><span class="op">)</span></span></code></pre></div>
-<p>Authentication state is stored internally for the current R session and is used automatically by API functions.</p>
-<p>For advanced or process-based parallel workflows, use an explicit authentication object:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auth</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/opas_auth.html">opas_auth</a></span><span class="op">(</span><span class="st">"your@email.it"</span>, <span class="st">"yourpassword"</span><span class="op">)</span></span></code></pre></div>
-<p>Functions that support an <code>auth</code> argument can then receive this object explicitly, avoiding reliance on package-global authentication state in worker processes:</p>
+<p>Interactive workflows can store authentication state for the current R session:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">series</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/opas_series.html">opas_series</a></span><span class="op">(</span>region <span class="op">=</span> <span class="st">"06"</span>, auth <span class="op">=</span> <span class="va">auth</span><span class="op">)</span></span>
-<span><span class="va">data</span>   <span class="op">&lt;-</span> <span class="fu"><a href="reference/opas_get_data.html">opas_get_data</a></span><span class="op">(</span>series_id <span class="op">=</span> <span class="fl">12900</span>, last_hours <span class="op">=</span> <span class="fl">24</span>, auth <span class="op">=</span> <span class="va">auth</span><span class="op">)</span></span></code></pre></div>
-<p>You can retrieve the current internal authentication state with:</p>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/opas_login.html">opas_login</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"OPAS_USER"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"OPAS_PASSWORD"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>API functions then use the stored state automatically. For reproducible, non-interactive or process-based workflows, prefer an explicit object:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auth</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/opas_current_auth.html">opas_current_auth</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>Logout clears local authentication state and attempts server-side logout on a best-effort basis:</p>
+<code class="sourceCode R"><span><span class="va">auth</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/opas_auth.html">opas_auth</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"OPAS_USER"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"OPAS_PASSWORD"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">series</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/opas_series.html">opas_series</a></span><span class="op">(</span>region <span class="op">=</span> <span class="st">"06"</span>, auth <span class="op">=</span> <span class="va">auth</span><span class="op">)</span></span>
+<span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/opas_get_data.html">opas_get_data</a></span><span class="op">(</span><span class="fl">12900L</span>, last_hours <span class="op">=</span> <span class="fl">24L</span>, auth <span class="op">=</span> <span class="va">auth</span><span class="op">)</span></span></code></pre></div>
+<p>Inspect or clear the package-global state with:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/opas_logout.html">opas_logout</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="diagnostics">Diagnostics<a class="anchor" aria-label="anchor" href="#diagnostics"></a>
-</h2>
-<p>Request-level diagnostic messages can be enabled with:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>ropas.verbose <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p>This prints basic request/response information, such as the endpoint path and HTTP status code.</p>
-<p>Some OPAS endpoints may return gzip-compressed responses without a usable <code>Content-Encoding</code> header. <code>ropas</code> applies a fallback manual decompression strategy and warns when this happens. In operational pipelines, these warnings can be disabled with:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>ropas.warn_unexpected_gzip <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/opas_current_auth.html">opas_current_auth</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/opas_logout.html">opas_logout</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p><code><a href="reference/opas_logout.html">opas_logout()</a></code> clears the local authentication state and attempts a server-side logout on a best-effort basis.</p>
 </div>
 <div class="section level2">
 <h2 id="main-functions">Main functions<a class="anchor" aria-label="anchor" href="#main-functions"></a>
 </h2>
-<div class="section level3">
-<h3 id="authentication-1">Authentication<a class="anchor" aria-label="anchor" href="#authentication-1"></a>
-</h3>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<thead><tr>
-<th>Function</th>
-<th>Description</th>
-</tr></thead>
-<tbody>
-<tr>
-<td><code>opas_login(email, password)</code></td>
-<td>Authenticate and store credentials internally for the current R session</td>
-</tr>
-<tr>
-<td><code>opas_auth(email, password)</code></td>
-<td>Return an explicit authentication object without modifying internal state</td>
-</tr>
-<tr>
-<td><code><a href="reference/opas_current_auth.html">opas_current_auth()</a></code></td>
-<td>Return the current internal authentication object</td>
-</tr>
-<tr>
-<td><code><a href="reference/opas_logout.html">opas_logout()</a></code></td>
-<td>Clear authentication state and attempt server-side logout</td>
-</tr>
-</tbody>
-</table>
-</div>
 <div class="section level3">
 <h3 id="metadata">Metadata<a class="anchor" aria-label="anchor" href="#metadata"></a>
 </h3>
@@ -188,34 +184,46 @@
 </tr></thead>
 <tbody>
 <tr>
-<td><code>opas_stations(region = NULL, auth = NULL)</code></td>
-<td>List monitoring stations, optionally filtered by ISTAT region code</td>
+<td><code><a href="reference/opas_stations.html">opas_stations()</a></code></td>
+<td>List stations, optionally filtered by ISTAT region code</td>
 </tr>
 <tr>
-<td><code>opas_station(station_id, auth = NULL)</code></td>
-<td>Retrieve detailed metadata for a single station</td>
+<td><code><a href="reference/opas_station.html">opas_station()</a></code></td>
+<td>Retrieve one station and its metadata</td>
 </tr>
 <tr>
-<td><code>opas_parameters(auth = NULL)</code></td>
-<td>List measured parameters and conversion metadata</td>
+<td><code><a href="reference/opas_sites.html">opas_sites()</a></code></td>
+<td>Retrieve monitoring-site metadata</td>
 </tr>
 <tr>
-<td><code>opas_parameter(parameter_id, auth = NULL)</code></td>
-<td>Retrieve detailed metadata for a single parameter</td>
+<td><code><a href="reference/opas_campaigns.html">opas_campaigns()</a></code></td>
+<td>Retrieve campaign allocations for a station</td>
 </tr>
 <tr>
-<td><code>opas_parameter_types(auth = NULL)</code></td>
-<td>List OPAS parameter categories</td>
+<td><code><a href="reference/opas_parameters.html">opas_parameters()</a></code></td>
+<td>List parameters and conversion metadata</td>
 </tr>
 <tr>
-<td><code>opas_series(region = NULL, station = NULL, auth = NULL)</code></td>
+<td><code><a href="reference/opas_parameter.html">opas_parameter()</a></code></td>
+<td>Retrieve one parameter</td>
+</tr>
+<tr>
+<td><code><a href="reference/opas_parameter_types.html">opas_parameter_types()</a></code></td>
+<td>List parameter categories</td>
+</tr>
+<tr>
+<td><code><a href="reference/opas_station_parameters.html">opas_station_parameters()</a></code></td>
+<td>Retrieve parameter metadata for a station</td>
+</tr>
+<tr>
+<td><code><a href="reference/opas_series.html">opas_series()</a></code></td>
 <td>List available data series</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level3">
-<h3 id="measurements">Measurements<a class="anchor" aria-label="anchor" href="#measurements"></a>
+<h3 id="measurements-and-conversion">Measurements and conversion<a class="anchor" aria-label="anchor" href="#measurements-and-conversion"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -226,10 +234,24 @@
 <th>Function</th>
 <th>Description</th>
 </tr></thead>
-<tbody><tr>
-<td><code>opas_get_data(series_id, ..., auth = NULL)</code></td>
-<td>Download hourly or daily time series measurements</td>
-</tr></tbody>
+<tbody>
+<tr>
+<td><code><a href="reference/opas_get_data.html">opas_get_data()</a></code></td>
+<td>Download hourly measurements or daily aggregates</td>
+</tr>
+<tr>
+<td><code><a href="reference/opas_get_year.html">opas_get_year()</a></code></td>
+<td>Retrieve annual data for a station or region</td>
+</tr>
+<tr>
+<td><code><a href="reference/opas_convert.html">opas_convert()</a></code></td>
+<td>Apply the current conversion factor</td>
+</tr>
+<tr>
+<td><code><a href="reference/opas_convert_historical.html">opas_convert_historical()</a></code></td>
+<td>Apply factors valid at each observation date</td>
+</tr>
+</tbody>
 </table>
 </div>
 <div class="section level3">
@@ -246,22 +268,22 @@
 </tr></thead>
 <tbody>
 <tr>
-<td><code>opas_sync_series(series_id, since, auth = NULL)</code></td>
-<td>Retrieve records inserted or updated after a timestamp for one series</td>
+<td><code><a href="reference/opas_sync_series.html">opas_sync_series()</a></code></td>
+<td>Retrieve records inserted or updated for one series</td>
 </tr>
 <tr>
-<td><code>opas_sync_station(station_id, since, auth = NULL)</code></td>
-<td>Retrieve updated records for all series at one station</td>
+<td><code><a href="reference/opas_sync_station.html">opas_sync_station()</a></code></td>
+<td>Retrieve updates for a station</td>
 </tr>
 <tr>
-<td><code>opas_sync_region(region, since, auth = NULL)</code></td>
-<td>Retrieve updated records for all series in a region</td>
+<td><code><a href="reference/opas_sync_region.html">opas_sync_region()</a></code></td>
+<td>Retrieve updates for a region</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level3">
-<h3 id="statistics-and-regulatory-limits">Statistics and regulatory limits<a class="anchor" aria-label="anchor" href="#statistics-and-regulatory-limits"></a>
+<h3 id="statistics-and-regulatory-references">Statistics and regulatory references<a class="anchor" aria-label="anchor" href="#statistics-and-regulatory-references"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -274,24 +296,28 @@
 </tr></thead>
 <tbody>
 <tr>
-<td><code>opas_limits(auth = NULL)</code></td>
-<td>Retrieve regulatory limit definitions</td>
+<td><code><a href="reference/opas_annual_stats.html">opas_annual_stats()</a></code></td>
+<td>Retrieve annual statistics for a station or region</td>
 </tr>
 <tr>
-<td><code>opas_statistics(auth = NULL)</code></td>
-<td>Retrieve statistic type definitions</td>
+<td><code><a href="reference/opas_get_station_stats.html">opas_get_station_stats()</a></code></td>
+<td>Retrieve pre-computed annual station statistics</td>
 </tr>
 <tr>
-<td><code>opas_statistics_limits(auth = NULL)</code></td>
+<td><code><a href="reference/opas_get_series_stats.html">opas_get_series_stats()</a></code></td>
+<td>Retrieve pre-computed annual series statistics</td>
+</tr>
+<tr>
+<td><code><a href="reference/opas_limits.html">opas_limits()</a></code></td>
+<td>Retrieve limit definitions</td>
+</tr>
+<tr>
+<td><code><a href="reference/opas_statistics.html">opas_statistics()</a></code></td>
+<td>Retrieve statistic definitions</td>
+</tr>
+<tr>
+<td><code><a href="reference/opas_statistics_limits.html">opas_statistics_limits()</a></code></td>
 <td>Retrieve statistic-pollutant-limit mappings</td>
-</tr>
-<tr>
-<td><code>opas_get_station_stats(station_id, year, auth = NULL)</code></td>
-<td>Retrieve annual statistics for a station</td>
-</tr>
-<tr>
-<td><code>opas_get_series_stats(series_id, year, auth = NULL)</code></td>
-<td>Retrieve annual statistics for a series</td>
 </tr>
 </tbody>
 </table>
@@ -300,66 +326,58 @@
 <div class="section level2">
 <h2 id="retrieving-data">Retrieving data<a class="anchor" aria-label="anchor" href="#retrieving-data"></a>
 </h2>
-<p><code><a href="reference/opas_get_data.html">opas_get_data()</a></code> supports three retrieval modes.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Last N hours: raw hourly data</span></span>
-<span><span class="fu"><a href="reference/opas_get_data.html">opas_get_data</a></span><span class="op">(</span>series_id <span class="op">=</span> <span class="fl">12900</span>, last_hours <span class="op">=</span> <span class="fl">24</span><span class="op">)</span></span>
+<p><code><a href="reference/opas_get_data.html">opas_get_data()</a></code> supports three mutually exclusive retrieval modes:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Last N hourly observations</span></span>
+<span><span class="fu"><a href="reference/opas_get_data.html">opas_get_data</a></span><span class="op">(</span><span class="fl">12900L</span>, last_hours <span class="op">=</span> <span class="fl">24L</span>, auth <span class="op">=</span> <span class="va">auth</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Last N days: daily aggregates</span></span>
-<span><span class="fu"><a href="reference/opas_get_data.html">opas_get_data</a></span><span class="op">(</span>series_id <span class="op">=</span> <span class="fl">12900</span>, last_days <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
+<span><span class="co"># Last N daily aggregates</span></span>
+<span><span class="fu"><a href="reference/opas_get_data.html">opas_get_data</a></span><span class="op">(</span><span class="fl">12900L</span>, last_days <span class="op">=</span> <span class="fl">30L</span>, auth <span class="op">=</span> <span class="va">auth</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Custom range: hourly data</span></span>
+<span><span class="co"># Custom range, hourly observations</span></span>
 <span><span class="fu"><a href="reference/opas_get_data.html">opas_get_data</a></span><span class="op">(</span></span>
-<span>  series_id <span class="op">=</span> <span class="fl">12900</span>,</span>
+<span>  <span class="fl">12900L</span>,</span>
 <span>  start <span class="op">=</span> <span class="st">"2026-01-01T00:00:00"</span>,</span>
-<span>  end   <span class="op">=</span> <span class="st">"2026-03-31T23:59:59"</span></span>
+<span>  end <span class="op">=</span> <span class="st">"2026-03-31T23:59:59"</span>,</span>
+<span>  auth <span class="op">=</span> <span class="va">auth</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Custom range: daily aggregates</span></span>
+<span><span class="co"># Custom range, daily aggregates</span></span>
 <span><span class="fu"><a href="reference/opas_get_data.html">opas_get_data</a></span><span class="op">(</span></span>
-<span>  series_id <span class="op">=</span> <span class="fl">12900</span>,</span>
+<span>  <span class="fl">12900L</span>,</span>
 <span>  start <span class="op">=</span> <span class="st">"2026-01-01T00:00:00"</span>,</span>
-<span>  end   <span class="op">=</span> <span class="st">"2026-03-31T23:59:59"</span>,</span>
-<span>  daily <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  end <span class="op">=</span> <span class="st">"2026-03-31T23:59:59"</span>,</span>
+<span>  daily <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  auth <span class="op">=</span> <span class="va">auth</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>The returned tibble includes context columns such as:</p>
-<ul>
-<li>
-<code>series_id</code>;</li>
-<li>
-<code>station_id</code>;</li>
-<li>
-<code>station_name</code>;</li>
-<li>
-<code>parameter_name</code>;</li>
-<li>
-<code>parameter_unit</code>.</li>
-</ul>
-<p>The measurement column is:</p>
-<ul>
-<li>
-<code>value_raw</code>: raw value returned by the API.</li>
-</ul>
-<p>The original API column <code>measure_value</code> is replaced by <code>value_raw</code> for a cleaner interface.</p>
+<p>The returned tibble includes series, station and parameter context. The API field <code>measure_value</code> is exposed as <code>value_raw</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="units-and-conversion-factors">Units and conversion factors<a class="anchor" aria-label="anchor" href="#units-and-conversion-factors"></a>
 </h2>
-<p>Measurement endpoints return raw instrument values. Conversion metadata is available from catalogue endpoints such as <code><a href="reference/opas_series.html">opas_series()</a></code> and <code><a href="reference/opas_parameters.html">opas_parameters()</a></code>:</p>
+<p>Measurement endpoints return raw instrument values. Catalogue endpoints expose:</p>
 <ul>
 <li>
-<code>parameter_unit</code>: raw measurement unit;</li>
+<code>parameter_unit</code>: raw unit;</li>
 <li>
 <code>parameter_conv_curr</code>: current conversion factor;</li>
 <li>
-<code>parameter_conv_unit</code>: reporting unit after conversion.</li>
+<code>parameter_conv_unit</code>: reporting unit;</li>
+<li>
+<code>conversion_history</code>: dated conversion intervals, when available.</li>
 </ul>
-<p>Automatic unit conversion is intentionally left to future higher-level helpers.</p>
+<p>For short recent periods, apply the current factor:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">converted</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/opas_convert.html">opas_convert</a></span><span class="op">(</span><span class="va">data</span>, auth <span class="op">=</span> <span class="va">auth</span><span class="op">)</span></span></code></pre></div>
+<p>For periods that may cross a factor change:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">converted</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/opas_convert_historical.html">opas_convert_historical</a></span><span class="op">(</span><span class="va">data</span>, auth <span class="op">=</span> <span class="va">auth</span><span class="op">)</span></span></code></pre></div>
+<p>Both helpers preserve <code>value_raw</code> and add the converted value and unit.</p>
 </div>
 <div class="section level2">
 <h2 id="validity-codes">Validity codes<a class="anchor" aria-label="anchor" href="#validity-codes"></a>
 </h2>
-<p>The <code>post_validity_code</code> column is the primary field for basic quality filtering.</p>
+<p><code>post_validity_code</code> is the primary field for basic filtering:</p>
 <table class="table">
 <thead><tr>
 <th align="right">Code</th>
@@ -380,151 +398,77 @@
 </tr>
 <tr>
 <td align="right"><code>&lt; -1</code></td>
-<td>Invalid for different causes</td>
+<td>Invalid for another cause</td>
 </tr>
 </tbody>
 </table>
-<p>A conservative filter for strictly valid values is:</p>
+<p>Strictly valid observations:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">data_valid</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">[</span><span class="va">data</span><span class="op">$</span><span class="va">post_validity_code</span> <span class="op">==</span> <span class="fl">0</span>, <span class="op">]</span></span></code></pre></div>
-<p>A broader filter that keeps valid and reconstructed values is:</p>
+<code class="sourceCode R"><span><span class="va">data_valid</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">[</span></span>
+<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">post_validity_code</span><span class="op">)</span> <span class="op">&amp;</span></span>
+<span>    <span class="va">data</span><span class="op">$</span><span class="va">post_validity_code</span> <span class="op">==</span> <span class="fl">0L</span>,</span>
+<span><span class="op">]</span></span></code></pre></div>
+<p>Valid and reconstructed observations:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">data_usable</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">[</span><span class="va">data</span><span class="op">$</span><span class="va">post_validity_code</span> <span class="op">&gt;=</span> <span class="fl">0</span>, <span class="op">]</span></span></code></pre></div>
-<p>Other validity-related fields such as <code>measure_code</code>, <code>auto_validity_code</code>, <code>station_code</code>, and <code>final_validity_code</code> are preserved in the output when provided by the API.</p>
+<code class="sourceCode R"><span><span class="va">data_usable</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">[</span></span>
+<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">post_validity_code</span><span class="op">)</span> <span class="op">&amp;</span></span>
+<span>    <span class="va">data</span><span class="op">$</span><span class="va">post_validity_code</span> <span class="op">&gt;=</span> <span class="fl">0L</span>,</span>
+<span><span class="op">]</span></span></code></pre></div>
+<p>Other validity fields, including <code>measure_code</code>, <code>auto_validity_code</code> and <code>final_validity_code</code>, are retained when supplied by the API. Their meaning must be interpreted in the context of the data provider and intended use.</p>
 </div>
 <div class="section level2">
 <h2 id="timestamps">Timestamps<a class="anchor" aria-label="anchor" href="#timestamps"></a>
 </h2>
-<p><code>measure_date_time</code> strings returned by OPAS measurement endpoints do not carry an explicit timezone offset.</p>
-<p>They are parsed by <code>ropas</code> as Italian standard time, i.e. UTC+1 fixed with no daylight saving adjustment, using:</p>
+<p>Measurement timestamps do not include an explicit offset. <code>ropas</code> parses them as fixed Italian standard time, UTC+1 without daylight-saving adjustment:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tz</span> <span class="op">=</span> <span class="st">"Etc/GMT-1"</span></span></code></pre></div>
-<p>The parsed column is named <code>datetime</code>.</p>
-<p>For daily aggregates (<code>last_days</code> or <code>daily = TRUE</code>), records are timestamped at midnight (<code>00:00:00</code>) of the reference day.</p>
-<p>Synchronisation timestamps such as <code>measure_insert_ts</code> and <code>measure_update_ts</code> are parsed as UTC when returned by the corresponding API endpoints.</p>
+<p>The parsed column is <code>datetime</code>. Daily aggregates are timestamped at midnight of the reference day. Synchronisation timestamps are parsed as UTC when the corresponding endpoints provide them.</p>
 </div>
 <div class="section level2">
 <h2 id="incremental-synchronisation">Incremental synchronisation<a class="anchor" aria-label="anchor" href="#incremental-synchronisation"></a>
 </h2>
-<p>OPAS exposes endpoints for incremental updates.</p>
-<p>Retrieve updates for a single series:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">updates</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/opas_sync_series.html">opas_sync_series</a></span><span class="op">(</span></span>
-<span>  series_id <span class="op">=</span> <span class="fl">12900</span>,</span>
-<span>  since <span class="op">=</span> <span class="st">"2026-06-01T00:00:00"</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p>Retrieve updates for all series at a station:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">updates</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/opas_sync_station.html">opas_sync_station</a></span><span class="op">(</span></span>
-<span>  station_id <span class="op">=</span> <span class="fl">1167</span>,</span>
-<span>  since <span class="op">=</span> <span class="st">"2026-06-01T00:00:00"</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p>Retrieve updates for all series in a region:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">updates</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/opas_sync_region.html">opas_sync_region</a></span><span class="op">(</span></span>
-<span>  region <span class="op">=</span> <span class="st">"06"</span>,</span>
-<span>  since <span class="op">=</span> <span class="st">"2026-06-01T00:00:00"</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p>Region-level synchronisation can return very large results. Prefer recent timestamps or station-level synchronisation for operational pipelines.</p>
-</div>
-<div class="section level2">
-<h2 id="annual-statistics">Annual statistics<a class="anchor" aria-label="anchor" href="#annual-statistics"></a>
-</h2>
-<p>Annual pre-computed statistics can be retrieved for stations or individual series.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Annual statistics for one station</span></span>
-<span><span class="va">stats_station</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/opas_get_station_stats.html">opas_get_station_stats</a></span><span class="op">(</span></span>
-<span>  station_id <span class="op">=</span> <span class="fl">1167</span>,</span>
-<span>  year <span class="op">=</span> <span class="fl">2025</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/opas_sync_series.html">opas_sync_series</a></span><span class="op">(</span></span>
+<span>  series_id <span class="op">=</span> <span class="fl">12900L</span>,</span>
+<span>  since <span class="op">=</span> <span class="st">"2026-06-01T00:00:00"</span>,</span>
+<span>  auth <span class="op">=</span> <span class="va">auth</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Annual statistics for one series</span></span>
-<span><span class="va">stats_series</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/opas_get_series_stats.html">opas_get_series_stats</a></span><span class="op">(</span></span>
-<span>  series_id <span class="op">=</span> <span class="fl">12900</span>,</span>
-<span>  year <span class="op">=</span> <span class="fl">2025</span></span>
+<span><span class="fu"><a href="reference/opas_sync_station.html">opas_sync_station</a></span><span class="op">(</span></span>
+<span>  station_id <span class="op">=</span> <span class="fl">1167L</span>,</span>
+<span>  since <span class="op">=</span> <span class="st">"2026-06-01T00:00:00"</span>,</span>
+<span>  auth <span class="op">=</span> <span class="va">auth</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="reference/opas_sync_region.html">opas_sync_region</a></span><span class="op">(</span></span>
+<span>  region <span class="op">=</span> <span class="st">"06"</span>,</span>
+<span>  since <span class="op">=</span> <span class="st">"2026-06-01T00:00:00"</span>,</span>
+<span>  auth <span class="op">=</span> <span class="va">auth</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>The statistics endpoints return pre-computed results and, when applicable, regulatory limit information such as threshold values and exceedance counts.</p>
-<p>Reference tables are available through:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">limits</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/opas_limits.html">opas_limits</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">stats</span>  <span class="op">&lt;-</span> <span class="fu"><a href="reference/opas_statistics.html">opas_statistics</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">links</span>  <span class="op">&lt;-</span> <span class="fu"><a href="reference/opas_statistics_limits.html">opas_statistics_limits</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>Region-level synchronisation may return large results. Prefer recent timestamps or station-level requests in operational pipelines.</p>
+</div>
+<div class="section level2">
+<h2 id="diagnostics">Diagnostics<a class="anchor" aria-label="anchor" href="#diagnostics"></a>
+</h2>
+<p>Enable request-level diagnostics with:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>ropas.verbose <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>Some endpoints may return gzip-compressed content without a usable <code>Content-Encoding</code> header. <code>ropas</code> applies a fallback decompression strategy. The related warnings can be disabled in controlled operational pipelines:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>ropas.warn_unexpected_gzip <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="region-istat-codes">Region ISTAT codes<a class="anchor" aria-label="anchor" href="#region-istat-codes"></a>
 </h2>
-<p>The API uses two-digit ISTAT region codes. Single-digit values such as <code>6</code> or <code>"6"</code> are accepted and normalised internally to <code>"06"</code>.</p>
-<p>Common examples:</p>
-<table class="table">
-<thead><tr>
-<th align="right">Code</th>
-<th>Region</th>
-</tr></thead>
-<tbody>
-<tr>
-<td align="right"><code>02</code></td>
-<td>Valle d’Aosta</td>
-</tr>
-<tr>
-<td align="right"><code>04</code></td>
-<td>Trentino-Alto Adige</td>
-</tr>
-<tr>
-<td align="right"><code>05</code></td>
-<td>Veneto</td>
-</tr>
-<tr>
-<td align="right"><code>06</code></td>
-<td>Friuli-Venezia Giulia</td>
-</tr>
-<tr>
-<td align="right"><code>07</code></td>
-<td>Liguria</td>
-</tr>
-<tr>
-<td align="right"><code>08</code></td>
-<td>Emilia-Romagna</td>
-</tr>
-<tr>
-<td align="right"><code>09</code></td>
-<td>Toscana</td>
-</tr>
-<tr>
-<td align="right"><code>10</code></td>
-<td>Umbria</td>
-</tr>
-<tr>
-<td align="right"><code>11</code></td>
-<td>Marche</td>
-</tr>
-<tr>
-<td align="right"><code>12</code></td>
-<td>Lazio</td>
-</tr>
-<tr>
-<td align="right"><code>13</code></td>
-<td>Abruzzo</td>
-</tr>
-<tr>
-<td align="right"><code>15</code></td>
-<td>Campania</td>
-</tr>
-<tr>
-<td align="right"><code>16</code></td>
-<td>Puglia</td>
-</tr>
-</tbody>
-</table>
-<p>Use:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/opas_stations.html">opas_stations</a></span><span class="op">(</span>region <span class="op">=</span> <span class="st">"06"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/opas_series.html">opas_series</a></span><span class="op">(</span>region <span class="op">=</span> <span class="st">"06"</span><span class="op">)</span></span></code></pre></div>
+<p>The API uses two-digit ISTAT region codes. Single-digit inputs such as <code>6</code> and <code>"6"</code> are normalised to <code>"06"</code>.</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/opas_stations.html">opas_stations</a></span><span class="op">(</span>region <span class="op">=</span> <span class="st">"06"</span>, auth <span class="op">=</span> <span class="va">auth</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/opas_series.html">opas_series</a></span><span class="op">(</span>region <span class="op">=</span> <span class="st">"06"</span>, auth <span class="op">=</span> <span class="va">auth</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="development-status">Development status<a class="anchor" aria-label="anchor" href="#development-status"></a>
 </h2>
-<p><code>ropas</code> is experimental.</p>
-<p>The package currently prioritises faithful access to OPAS API endpoints. Higher-level helpers for automatic joins, unit conversion, quality filtering, and reporting workflows may be added in future versions.</p>
+<p><code>ropas</code> is experimental. The package prioritises faithful access to the OPAS API, explicit handling of authentication and validity metadata, and reproducible retrieval and conversion workflows. API availability, catalogue contents and response schemas remain external dependencies and may change.</p>
 </div>
 <div class="section level2">
 <h2 id="license">License<a class="anchor" aria-label="anchor" href="#license"></a>
@@ -532,7 +476,6 @@
 <p>GPL-3.</p>
 </div>
 </div>
-
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>
 <ul class="list-unstyled">
@@ -563,15 +506,7 @@
 </ul>
 </div>
 
-<div class="dev-status">
-<h2 data-toc-skip>Dev status</h2>
-<ul class="list-unstyled">
-<li><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a></li>
-<li><a href="https://github.com/jobonaf/ropas/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/jobonaf/ropas/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
-<li><a href="https://app.codecov.io/gh/jobonaf/ropas" class="external-link"><img src="https://codecov.io/gh/jobonaf/ropas/graph/badge.svg" alt="Codecov test coverage"></a></li>
-<li><a href="https://github.com/jobonaf/ropas/actions/workflows/api-contract.yaml" class="external-link"><img src="https://github.com/jobonaf/ropas/actions/workflows/api-contract.yaml/badge.svg" alt="api-contract"></a></li>
-</ul>
-</div>
+
 
   </aside>
 </div>
